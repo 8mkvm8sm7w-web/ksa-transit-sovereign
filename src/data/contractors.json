@@ -1,0 +1,148 @@
+{
+  "architectsAndConsultants": [
+    {
+      "id": "arch-foster",
+      "name": "Foster + Partners",
+      "origin": "بريطانيا",
+      "role": "تصميم معماري أيقوني ومخططات عامة",
+      "saudiProjects": "مطار الملك سلمان الدولي، مطار أبها الجديد، مطار البحر الأحمر، مطار أمالا (السراب)، مترو جدة",
+      "costMultiplier": 1.12,
+      "timeMultiplier": 1.0,
+      "localContentBonus": 8,
+      "satisfactionBonus": 6,
+      "opexReductionPct": 10,
+      "badge": "+25% جاذبية سياحية وكفاءة طاقة"
+    },
+    {
+      "id": "arch-zaha",
+      "name": "Zaha Hadid Architects",
+      "origin": "بريطانيا",
+      "role": "تصميم محطات أيقونية وتدفق الحشود",
+      "saudiProjects": "محطة مترو مركز الملك عبدالله المالي (KAFD) الأعلى كثافة بالشبكة (~48.2 ألف صعود يومي)",
+      "costMultiplier": 1.1,
+      "timeMultiplier": 1.0,
+      "localContentBonus": 6,
+      "satisfactionBonus": 5,
+      "retailRevenueBoostPct": 35,
+      "opexReductionPct": 5,
+      "badge": "+35% عوائد تجزئة وإعلانات المحطات"
+    },
+    {
+      "id": "arch-omrania-saud",
+      "name": "عمرانية + سعود كونسلت (Omrania & SaudConsult)",
+      "origin": "المملكة العربية السعودية",
+      "role": "تصميم وهندسة وطنية رائدة",
+      "saudiProjects": "محطة مترو الرياض الغربية، المرحلة الأولى لقطار الحرمين، مشاريع تنقل الأحساء",
+      "costMultiplier": 0.98,
+      "timeMultiplier": 0.97,
+      "localContentBonus": 40,
+      "satisfactionBonus": 4,
+      "opexReductionPct": 8,
+      "badge": "+40% محتوى محلي وتكيف مناخي أصيل"
+    },
+    {
+      "id": "cons-typsa-systra",
+      "name": "TYPSA + SYSTRA",
+      "origin": "إسبانيا / فرنسا",
+      "role": "هندسة السكك الحديدية وإشارات ETCS-L2",
+      "saudiProjects": "تصميم الجسر البري السعودي (أبريل 2026)، خطوط مترو الرياض 4–6، القسم السعودي لقطار الخليج",
+      "costMultiplier": 1.03,
+      "timeMultiplier": 0.88,
+      "localContentBonus": 12,
+      "satisfactionBonus": 3,
+      "opexReductionPct": 12,
+      "badge": "-25% مخاطر تأخير السكك العابرة للحدود"
+    },
+    {
+      "id": "cons-wsp-egis-dar",
+      "name": "WSP + Egis + دار الهندسة",
+      "origin": "كندا / فرنسا / إقليمي",
+      "role": "استشارات مطارات وطرق شاملة ومعايير ICAO/IRAP",
+      "saudiProjects": "توسعة مطار الملك فهد بالدمام (سبتمبر 2026)، مطارا العلا وأمالا، قطار المشاعر، الدائريات",
+      "costMultiplier": 1.02,
+      "timeMultiplier": 0.94,
+      "localContentBonus": 18,
+      "satisfactionBonus": 4,
+      "opexReductionPct": 15,
+      "badge": "-15% مصاريف تشغيل وصيانة سنوية"
+    },
+    {
+      "id": "pmc-parsons-hill",
+      "name": "Parsons + Hill International + AECOM",
+      "origin": "الولايات المتحدة",
+      "role": "إدارة البرامج والمشاريع العملاقة (PMC)",
+      "saudiProjects": "إدارة 442 موقعاً و62,000 مختص في مترو الرياض والقدية، وإدارة +100 مشروع بمطارات الدمام",
+      "costMultiplier": 1.04,
+      "timeMultiplier": 0.9,
+      "localContentBonus": 15,
+      "satisfactionBonus": 3,
+      "unlocksParallelSlot": true,
+      "opexReductionPct": 8,
+      "badge": "+2 خانات مشاريع عملاقة متوازية بلا غرامات"
+    }
+  ],
+  "epcConsortia": [
+    {
+      "id": "jv-fcc-almabani",
+      "name": "تحالف FCC Construcción + المباني (Almabani)",
+      "type": "تحالف إسباني–سعودي (مدعوم من PIF)",
+      "saudiProjects": "تحالف FAST بمترو الرياض، المدرج الثالث لمطار الملك سلمان الدولي، المسار الرياضي",
+      "costMultiplier": 1.0,
+      "timeMultiplier": 0.84,
+      "localContentPct": 64,
+      "qualityBonus": 5,
+      "badge": "توازن ذهبي: سرعة حفر ومدارج عالمية + 64% محتوى محلي"
+    },
+    {
+      "id": "jv-bechtel-almabani",
+      "name": "تحالف Bechtel + المباني (BACS)",
+      "type": "تحالف أمريكي–سعودي عملاق",
+      "saudiProjects": "تحالف BACS بمترو الرياض (18 كم أنفاق، 37 محطة) و3 صالات بمطار الملك سلمان الدولي",
+      "costMultiplier": 1.08,
+      "timeMultiplier": 0.8,
+      "localContentPct": 58,
+      "qualityBonus": 6,
+      "badge": "أسرع إنجاز للصالات الجوية والأنفاق العميقة (-20% زمن)"
+    },
+    {
+      "id": "jv-ccecc-harbi",
+      "name": "تحالف CRCC / CCECC + مفرح الحربي",
+      "type": "تحالف صيني–سعودي سريع التنفيذ",
+      "saudiProjects": "قطار المشاعر خلال عامين فقط، وتمهيد الصالة 6 بمطار الملك سلمان الدولي (800 مليون ريال)",
+      "costMultiplier": 0.83,
+      "timeMultiplier": 0.85,
+      "localContentPct": 48,
+      "qualityBonus": 3,
+      "badge": "وفر رأسمالي (-17% تكلفة) وسرعة قياسية للجسور المعلقة"
+    },
+    {
+      "id": "jv-nesma-ayuni-sajco",
+      "name": "تحالف أبطال السعودية (نسما + العوني + ساجكو + السيف)",
+      "type": "تحالف وطني خالص 100%",
+      "saudiProjects": "نفق مسار مكة (5.7 كم)، الشريك المحلي للجسر البري، تصريف سيول جدة، المحاور الدائرية بالرياض",
+      "costMultiplier": 0.94,
+      "timeMultiplier": 0.93,
+      "localContentPct": 78,
+      "qualityBonus": 4,
+      "badge": "أعلى محتوى محلي لرؤية 2030 (78%) ومثالي للطرق والسيول"
+    }
+  ],
+  "financingModels": [
+    {
+      "id": "fin-sovereign",
+      "name": "تمويل سيادي مباشر (ميزانية الدولة)",
+      "upfrontShare": 1.0,
+      "annualAvailabilityFeeShare": 0,
+      "revenueKeepShare": 1.0,
+      "description": "دفع كامل التكلفة الرأسمالية من الميزانية السيادية مع الاحتفاظ بـ 100% من العوائد التشغيلية."
+    },
+    {
+      "id": "fin-ppp-bto",
+      "name": "شراكة القطاع الخاص (NCP — PPP / BTO / DBFOM لـ 30 سنة)",
+      "upfrontShare": 0.28,
+      "annualAvailabilityFeeShare": 0.045,
+      "revenueKeepShare": 0.55,
+      "description": "يخفض الدفعة السيادية الفورية بنسبة 72% عبر تحالفات استثمارية (مثل Vision Invest وأسياد) مقابل دفعات توافر وتقاسم عوائد."
+    }
+  ]
+}

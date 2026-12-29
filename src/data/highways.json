@@ -1,0 +1,543 @@
+{
+  "nationalBaseline": {
+    "intercityPavedKm": 74000,
+    "expresswaysKm": 5200,
+    "dualCarriagewaysKm": 12000,
+    "bridgesCount": 5000,
+    "riyadhObservedLinksKm": 66014,
+    "fatalities2024": 4282,
+    "severeCrashes2024": 17231,
+    "fatalitiesPer100k2025": 11.8,
+    "target2030FatalitiesPer100k": 4.9,
+    "globalRoadQualityRank2025": 14,
+    "target2030RoadQualityRank": 6,
+    "rgaLocalContentPct": 52.6
+  },
+  "highways": [
+    {
+      "id": "hwy-40",
+      "routeNumber": "40",
+      "mashreqCode": "M80",
+      "name": "طريق 40 — الممر العابر شرق–غرب",
+      "corridor": "جدة ← مكة ← الطائف ← الرياض ← بقيق ← الدمام",
+      "lengthKm": 1395,
+      "lanesPerDir": 4,
+      "freeFlowSpeedKmh": 140,
+      "hourlyVolumePerDir": 6980,
+      "heavyTruckSharePct": 28,
+      "terrainType": "intercity",
+      "pavementHealthPct": 84,
+      "connectedIds": ["urb-ruh", "urb-jed", "urb-dmm", "urb-mak", "esc-hada"],
+      "strategicRole": "الشريان الاقتصادي الأعلى حملاً بين البحر الأحمر والخليج العربي والمنافس المباشر للجسر البري.",
+      "coordinates": [
+        [39.1925, 21.4858],
+        [39.8262, 21.4225],
+        [40.4158, 21.2703],
+        [42.1328, 22.2912],
+        [44.3821, 23.8124],
+        [46.716, 24.6877],
+        [49.5882, 25.9369],
+        [50.1033, 26.4207]
+      ]
+    },
+    {
+      "id": "hwy-10",
+      "routeNumber": "10",
+      "mashreqCode": "M90",
+      "name": "طريق 10 — المحور الجنوبي–الشرقي",
+      "corridor": "الدرب ← أبها ← السليل ← الخرج ← حرض ← البطحاء (الإمارات)",
+      "lengthKm": 1480,
+      "lanesPerDir": 2,
+      "freeFlowSpeedKmh": 120,
+      "hourlyVolumePerDir": 3380,
+      "heavyTruckSharePct": 38,
+      "terrainType": "desert",
+      "pavementHealthPct": 77,
+      "connectedIds": ["urb-ruh", "esc-dhila", "hwy-95"],
+      "strategicRole": "يحمل رقم غينيس لأطول طريق مستقيم بالعالم (256 كم حرض–البطحاء) وعصب الشحن نحو الإمارات.",
+      "coordinates": [
+        [42.2533, 17.7231],
+        [42.5053, 18.2164],
+        [42.7289, 18.3001],
+        [45.5522, 20.4648],
+        [47.3119, 24.1556],
+        [49.0622, 24.1456],
+        [51.5767, 24.1292]
+      ]
+    },
+    {
+      "id": "hwy-5",
+      "routeNumber": "5",
+      "mashreqCode": "M55",
+      "name": "طريق 5 — الساحل الدولي للبحر الأحمر",
+      "corridor": "الطوال (اليمن) ← جازان ← جدة ← ينبع ← أملج ← ضباء ← الدرة (الأردن)",
+      "lengthKm": 2350,
+      "lanesPerDir": 3,
+      "freeFlowSpeedKmh": 130,
+      "hourlyVolumePerDir": 4520,
+      "heavyTruckSharePct": 24,
+      "terrainType": "intercity",
+      "pavementHealthPct": 82,
+      "connectedIds": ["urb-jed", "hwy-80", "esc-dhila"],
+      "strategicRole": "يربط موانئ البحر الأحمر بوجهات البحر الأحمر وأمالا ونيوم حتى خليج العقبة.",
+      "coordinates": [
+        [42.8167, 16.5167],
+        [42.5511, 16.8892],
+        [41.0764, 19.1264],
+        [39.1925, 21.4858],
+        [38.0618, 24.0895],
+        [37.2651, 25.0501],
+        [36.4561, 26.2351],
+        [35.6931, 27.3514],
+        [34.9432, 29.3578]
+      ]
+    },
+    {
+      "id": "hwy-15",
+      "routeNumber": "15",
+      "mashreqCode": "M45",
+      "name": "طريق 15 — محور الحج والهجرة والمرتفعات",
+      "corridor": "الوديعة ← نجران ← أبها ← الباحة ← الطائف ← مكة ← المدينة ← تبوك ← حالة عمار",
+      "lengthKm": 1823,
+      "lanesPerDir": 3,
+      "freeFlowSpeedKmh": 140,
+      "hourlyVolumePerDir": 5490,
+      "heavyTruckSharePct": 21,
+      "terrainType": "intercity",
+      "pavementHealthPct": 81,
+      "connectedIds": ["urb-mak", "urb-med", "esc-baha", "esc-shaar"],
+      "strategicRole": "الشريان التاريخي لمواسم الحج والعمرة (مكة–المدينة 421 كم) وربط السروات بالشمال الغربي.",
+      "coordinates": [
+        [47.0811, 17.0189],
+        [44.2289, 17.5656],
+        [42.5053, 18.2164],
+        [41.4677, 20.0129],
+        [40.4158, 21.2703],
+        [39.8262, 21.4225],
+        [39.6142, 24.4686],
+        [36.5662, 28.3835],
+        [36.0719, 29.1528]
+      ]
+    },
+    {
+      "id": "hwy-65",
+      "routeNumber": "65",
+      "mashreqCode": "M35",
+      "name": "طريق 65 — محور الوسط والشمال",
+      "corridor": "حوطة بني تميم ← الرياض ← المجمعة ← بريدة ← حائل ← الجوف ← القريات ← الحديثة",
+      "lengthKm": 1427,
+      "lanesPerDir": 3,
+      "freeFlowSpeedKmh": 140,
+      "hourlyVolumePerDir": 5180,
+      "heavyTruckSharePct": 29,
+      "terrainType": "intercity",
+      "pavementHealthPct": 86,
+      "connectedIds": ["urb-ruh", "hwy-60", "hwy-85"],
+      "strategicRole": "عصب الشحن البري نحو الأردن وبلاد الشام والمنافس المباشر لقطار الشمال (SAR).",
+      "coordinates": [
+        [46.8431, 23.4956],
+        [46.716, 24.6877],
+        [45.3442, 25.9042],
+        [43.975, 26.326],
+        [41.6907, 27.5219],
+        [40.2064, 29.9697],
+        [37.3428, 31.3318],
+        [37.0953, 31.5228]
+      ]
+    },
+    {
+      "id": "hwy-60",
+      "routeNumber": "60",
+      "mashreqCode": "M70",
+      "name": "طريق 60 — القصيم – المدينة – ينبع",
+      "corridor": "ينبع ← المدينة المنورة ← القصيم ← الأرطاوية",
+      "lengthKm": 812,
+      "lanesPerDir": 3,
+      "freeFlowSpeedKmh": 140,
+      "hourlyVolumePerDir": 4120,
+      "heavyTruckSharePct": 26,
+      "terrainType": "intercity",
+      "pavementHealthPct": 85,
+      "connectedIds": ["urb-med", "hwy-65", "hwy-50"],
+      "strategicRole": "ممر استراتيجي للسياحة الدينية وربط الصناعات البتروكيماوية بين الجبيل وينبع.",
+      "coordinates": [
+        [38.0618, 24.0895],
+        [39.6142, 24.4686],
+        [43.975, 26.326],
+        [45.3408, 26.5053]
+      ]
+    },
+    {
+      "id": "hwy-85",
+      "routeNumber": "85",
+      "mashreqCode": "M25",
+      "name": "طريق 85 — طريق الشمال الدولي (التابلاين)",
+      "corridor": "الجبيل ← حفر الباطن ← رفحاء ← عرعر ← طريف ← القريات",
+      "lengthKm": 1271,
+      "lanesPerDir": 2,
+      "freeFlowSpeedKmh": 120,
+      "hourlyVolumePerDir": 2740,
+      "heavyTruckSharePct": 36,
+      "terrainType": "desert",
+      "pavementHealthPct": 79,
+      "connectedIds": ["hwy-95", "hwy-50", "hwy-80", "hwy-65"],
+      "strategicRole": "يخدم مدينة وعد الشمال التعدينية والتجارة الحدودية مع الكويت والعراق والأردن.",
+      "coordinates": [
+        [49.6583, 27.0046],
+        [45.9636, 28.4328],
+        [43.5053, 29.6292],
+        [41.0381, 30.9753],
+        [38.6631, 31.6725],
+        [37.3428, 31.3318]
+      ]
+    },
+    {
+      "id": "hwy-95",
+      "routeNumber": "95",
+      "mashreqCode": "M5",
+      "name": "طريق 95 — أبو حدرية الساحلي الخليجي",
+      "corridor": "منفذ البطحاء ← جسر الملك فهد ← الدمام ← الجبيل ← منفذ الخفجي (الكويت)",
+      "lengthKm": 646,
+      "lanesPerDir": 3,
+      "freeFlowSpeedKmh": 120,
+      "hourlyVolumePerDir": 5340,
+      "heavyTruckSharePct": 39,
+      "terrainType": "intercity",
+      "pavementHealthPct": 83,
+      "connectedIds": ["urb-dmm", "hwy-10", "hwy-85"],
+      "strategicRole": "شريان الطاقة والبتروكيماويات والربط البري الخليجي الأعلى كثافة لشاحنات الترانزيت.",
+      "coordinates": [
+        [51.5767, 24.1292],
+        [50.2083, 26.1856],
+        [50.1033, 26.4207],
+        [49.6583, 27.0046],
+        [48.4911, 28.4239]
+      ]
+    },
+    {
+      "id": "hwy-50",
+      "routeNumber": "50",
+      "mashreqCode": "M70",
+      "name": "طريق 50 — الممر القطري (ظلم – الرقعي)",
+      "corridor": "ظلم (طريق 40) ← الأرطاوية ← حفر الباطن ← منفذ الرقعي (الكويت)",
+      "lengthKm": 790,
+      "lanesPerDir": 2,
+      "freeFlowSpeedKmh": 120,
+      "hourlyVolumePerDir": 2650,
+      "heavyTruckSharePct": 31,
+      "terrainType": "desert",
+      "pavementHealthPct": 80,
+      "connectedIds": ["hwy-40", "hwy-60", "hwy-85"],
+      "strategicRole": "المسار المباشر لحجاج ومعتمرين الكويت وتدفقات الشاحنات نحو مكة والوسطى.",
+      "coordinates": [
+        [42.1819, 22.735],
+        [45.3408, 26.5053],
+        [45.9636, 28.4328],
+        [46.6389, 29.0764]
+      ]
+    },
+    {
+      "id": "hwy-80",
+      "routeNumber": "80",
+      "mashreqCode": "M50",
+      "name": "طريق 80 — محور ضباء – تبوك – جديدة عرعر",
+      "corridor": "ميناء ضباء ← تبوك ← سكاكا ← منفذ جديدة عرعر (العراق)",
+      "lengthKm": 760,
+      "lanesPerDir": 2,
+      "freeFlowSpeedKmh": 120,
+      "hourlyVolumePerDir": 2480,
+      "heavyTruckSharePct": 33,
+      "terrainType": "desert",
+      "pavementHealthPct": 82,
+      "connectedIds": ["hwy-5", "hwy-85"],
+      "strategicRole": "يربط شمال البحر الأحمر ومشاريع نيوم بالسوق العراقي عبر منفذ جديدة عرعر.",
+      "coordinates": [
+        [35.6931, 27.3514],
+        [36.5662, 28.3835],
+        [40.2064, 29.9697],
+        [41.4408, 31.3653]
+      ]
+    },
+    {
+      "id": "urb-ruh",
+      "routeNumber": "R-RING",
+      "mashreqCode": "RUH",
+      "name": "محاور الرياض الدائرية وطريق الملك فهد",
+      "corridor": "طريق الملك فهد + الدائريات الأول والثاني + خريص + الثمامة + كافد",
+      "lengthKm": 700,
+      "lanesPerDir": 4,
+      "freeFlowSpeedKmh": 100,
+      "hourlyVolumePerDir": 9450,
+      "heavyTruckSharePct": 14,
+      "terrainType": "urban",
+      "pavementHealthPct": 87,
+      "connectedIds": ["hwy-40", "hwy-65", "hwy-10"],
+      "tomtomCongestionPct": 43.7,
+      "hoursLostYearly": 66,
+      "strategicRole": "الأعلى ازدحاماً بالمملكة (43.7%، 10 ملايين رحلة/يوم)؛ برنامج المحاور الدائرية >38.8 مليار ريال.",
+      "coordinates": [
+        [46.565, 24.555],
+        [46.675, 24.774],
+        [46.835, 24.765],
+        [46.815, 24.575],
+        [46.565, 24.555]
+      ]
+    },
+    {
+      "id": "urb-jed",
+      "routeNumber": "J-HRM",
+      "mashreqCode": "JED",
+      "name": "طريق الحرمين السريع ومحاور جدة الشريانية",
+      "corridor": "طريق الحرمين + طريق المدينة + الملك فهد + الأمير ماجد + صاري",
+      "lengthKm": 185,
+      "lanesPerDir": 4,
+      "freeFlowSpeedKmh": 100,
+      "hourlyVolumePerDir": 8150,
+      "heavyTruckSharePct": 18,
+      "terrainType": "urban",
+      "pavementHealthPct": 79,
+      "connectedIds": ["hwy-40", "hwy-5", "urb-mak"],
+      "tomtomCongestionPct": 27.2,
+      "hoursLostYearly": 43,
+      "strategicRole": "أعلى معدل عبور بمداخل المدن (167 ألف/يوم)؛ يتطلب معالجة انتقال الاختناق وتصريف السيول.",
+      "coordinates": [
+        [39.135, 21.365],
+        [39.215, 21.545],
+        [39.165, 21.725]
+      ]
+    },
+    {
+      "id": "urb-dmm",
+      "routeNumber": "D-MTR",
+      "mashreqCode": "DMM",
+      "name": "محاور حاضرة الدمام – الخبر – الظهران",
+      "corridor": "طريق الملك فهد (المطار) + الظهران–الجبيل + طريق الخليج",
+      "lengthKm": 210,
+      "lanesPerDir": 3,
+      "freeFlowSpeedKmh": 100,
+      "hourlyVolumePerDir": 6200,
+      "heavyTruckSharePct": 22,
+      "terrainType": "urban",
+      "pavementHealthPct": 83,
+      "connectedIds": ["hwy-40", "hwy-95"],
+      "tomtomCongestionPct": 28.8,
+      "hoursLostYearly": 44,
+      "strategicRole": "تصل ذروة الازدحام المسائية الساعة 4 عصراً إلى 91% بين مراكز الحاضرة الثلاثة.",
+      "coordinates": [
+        [49.975, 26.445],
+        [50.115, 26.425],
+        [50.205, 26.285]
+      ]
+    },
+    {
+      "id": "urb-mak",
+      "routeNumber": "M-R3",
+      "mashreqCode": "MAK",
+      "name": "الطرق الدائرية الأربعة ووجهة مسار بمكة المكرمة",
+      "corridor": "الدائري الأول حتى الرابع (105 كم) + طريق المسجد الحرام + أم القرى",
+      "lengthKm": 135,
+      "lanesPerDir": 4,
+      "freeFlowSpeedKmh": 80,
+      "hourlyVolumePerDir": 6900,
+      "heavyTruckSharePct": 8,
+      "terrainType": "urban",
+      "pavementHealthPct": 88,
+      "connectedIds": ["hwy-40", "hwy-15", "urb-jed", "esc-hada"],
+      "tomtomCongestionPct": 20.7,
+      "hoursLostYearly": 26,
+      "strategicRole": "يتضاعف الحمل في رمضان والحج؛ توسعة الدائري الثالث ترفع الطاقة بـ 170 ألف مركبة/يوم.",
+      "coordinates": [
+        [39.775, 21.385],
+        [39.855, 21.445],
+        [39.895, 21.395]
+      ]
+    },
+    {
+      "id": "urb-med",
+      "routeNumber": "MD-R3",
+      "mashreqCode": "MED",
+      "name": "الطرق الدائرية الثلاثة بالمدينة المنورة",
+      "corridor": "طريق الملك فيصل (الدائري 1) + الدائري 2 + طريق الملك خالد (الدائري 3)",
+      "lengthKm": 120,
+      "lanesPerDir": 3,
+      "freeFlowSpeedKmh": 80,
+      "hourlyVolumePerDir": 5100,
+      "heavyTruckSharePct": 9,
+      "terrainType": "urban",
+      "pavementHealthPct": 86,
+      "connectedIds": ["hwy-15", "hwy-60"],
+      "tomtomCongestionPct": 22.4,
+      "hoursLostYearly": 25,
+      "strategicRole": "استكمال الدائري الثالث بعرض 100م (5 مسارات رئيسية + 3 خدمة) لتخفيف ضغط المنطقة المركزية.",
+      "coordinates": [
+        [39.565, 24.435],
+        [39.645, 24.495],
+        [39.675, 24.445]
+      ]
+    },
+    {
+      "id": "esc-shaar",
+      "routeNumber": " عقبة شعار",
+      "mashreqCode": "ESC-1",
+      "name": "عقبة شعار الجبلية (أبها – محايل عسير)",
+      "corridor": "مرتفعات أبها (2,160م) ← محايل عسير (11 نفقاً و32 جسراً)",
+      "lengthKm": 68,
+      "lanesPerDir": 1,
+      "freeFlowSpeedKmh": 70,
+      "hourlyVolumePerDir": 1820,
+      "heavyTruckSharePct": 25,
+      "terrainType": "mountain",
+      "pavementHealthPct": 76,
+      "connectedIds": ["hwy-15", "esc-dhila"],
+      "strategicRole": "أعمدة جسور بمتوسط ارتفاع 65م؛ معرضة للضباب والسيول وتستفيد مباشرة من طريق عسير–جازان السريع PPP.",
+      "coordinates": [
+        [42.5053, 18.2164],
+        [42.295, 18.425],
+        [42.0492, 18.5461]
+      ]
+    },
+    {
+      "id": "esc-dhila",
+      "routeNumber": "عقبة ضلع",
+      "mashreqCode": "ESC-2",
+      "name": "عقبة ضلع ومشروع طريق عسير–جازان السريع (PPP)",
+      "corridor": "أبها (2,220م) ← عقبة ضلع ← الدرب ← جازان (3 أنفاق و67 جسراً)",
+      "lengthKm": 136,
+      "lanesPerDir": 2,
+      "freeFlowSpeedKmh": 80,
+      "hourlyVolumePerDir": 3450,
+      "heavyTruckSharePct": 27,
+      "terrainType": "mountain",
+      "pavementHealthPct": 72,
+      "connectedIds": ["hwy-10", "hwy-5", "esc-shaar"],
+      "strategicRole": "عقد شراكة DBFOM لمدة 30 عاماً بقيمة 20 مليار ريال (136 كم، 3×3 مسارات، 57 جسراً، 11 نفقاً).",
+      "coordinates": [
+        [42.5053, 18.2164],
+        [42.385, 17.945],
+        [42.2533, 17.7231],
+        [42.5511, 16.8892]
+      ]
+    },
+    {
+      "id": "esc-baha",
+      "routeNumber": "عقبة الباحة",
+      "mashreqCode": "ESC-3",
+      "name": "عقبة الباحة (الملك خالد) — السراة إلى تهامة",
+      "corridor": "مرتفعات الباحة (2,140م) ← المخواة (25 نفقاً و62 جسراً)",
+      "lengthKm": 46,
+      "lanesPerDir": 2,
+      "freeFlowSpeedKmh": 75,
+      "hourlyVolumePerDir": 2400,
+      "heavyTruckSharePct": 16,
+      "terrainType": "mountain",
+      "pavementHealthPct": 81,
+      "connectedIds": ["hwy-15"],
+      "strategicRole": "يدعمها مركز التحكم والتدخل السريع بالباحة (يناير 2026) لإدارة الضباب والانهيارات الصخرية.",
+      "coordinates": [
+        [41.4677, 20.0129],
+        [41.4361, 19.7794]
+      ]
+    },
+    {
+      "id": "esc-hada",
+      "routeNumber": "عقبة الهدا",
+      "mashreqCode": "ESC-4",
+      "name": "عقبة الهدا (الكر) — مكة المكرمة – الطائف",
+      "corridor": "مكة المكرمة ← منحنيات الكر ← الهدا (1,986م) ← الطائف",
+      "lengthKm": 48,
+      "lanesPerDir": 2,
+      "freeFlowSpeedKmh": 75,
+      "hourlyVolumePerDir": 3520,
+      "heavyTruckSharePct": 6,
+      "terrainType": "mountain",
+      "pavementHealthPct": 83,
+      "connectedIds": ["urb-mak", "hwy-40"],
+      "strategicRole": "مزودة بـ 6 كاميرات ذكية ترصد حركة الصخور وتُطلق إغلاقاً احترازياً فورياً عند الأمطار.",
+      "coordinates": [
+        [39.895, 21.355],
+        [40.273, 21.358],
+        [40.4158, 21.2703]
+      ]
+    }
+  ],
+  "shcUpgrades": [
+    {
+      "id": "shc-301",
+      "code": "SHC 301",
+      "title": "توسعة هندسية للمسارات (3.75م + تقاطعات حرة)",
+      "description": "إضافة مسار قياسي بعرض 3.75م وترقية التقاطعات المتصلة لمنع ترحيل الاختناق (1,850 مركبة/ساعة/مسار).",
+      "costPerKmMillionSAR": {
+        "desert": 5.8,
+        "intercity": 16.5,
+        "mountain": 147.1,
+        "urban": 245.0
+      },
+      "effects": {
+        "addedLanes": 1,
+        "upgradesJunctions": true,
+        "roadQualityPoints": 1.2
+      }
+    },
+    {
+      "id": "shc-302",
+      "code": "SHC 302",
+      "title": "منظومة تصريف السيول والعبّارات الجبلية",
+      "description": "تحصين المحاور الحضرية وعقبات السروات ضد السيول الجارفة وخفض أضرار الإغلاق المناخي بنسبة 80%.",
+      "flatCostBillionSAR": 1.4,
+      "effects": {
+        "floodImmunity": true,
+        "wearReductionPct": 20,
+        "roadQualityPoints": 0.6
+      }
+    },
+    {
+      "id": "shc-304",
+      "code": "SHC 304",
+      "title": "مسارات الشاحنات الثقيلة (45 طناً) وحواجز السلامة",
+      "description": "فصل الشاحنات في المسار الأيمن مع ضبط آلي لغرامة 6,000 ريال وحواجز عالية الاحتواء لخفض الوفيات 24%.",
+      "flatCostBillionSAR": 1.9,
+      "effects": {
+        "fatalityReductionPct": 24,
+        "wearReductionPct": 28,
+        "effectiveCapacityBoostPct": 10
+      }
+    },
+    {
+      "id": "shc-306",
+      "code": "SHC 306 / SASO 2927",
+      "title": "إنارة LED شمسية ذكية ومصدات رمال وكاميرات صخور",
+      "description": "وحدات ≥120 لومن/واط بحماية IP66 الساحلية واختبار 50°م + سياج الجمال ومصدات الرمال ورصد الصخور.",
+      "flatCostBillionSAR": 1.1,
+      "effects": {
+        "fatalityReductionPct": 16,
+        "sandstormImmunity": true,
+        "roadQualityPoints": 0.7
+      }
+    },
+    {
+      "id": "shc-501",
+      "code": "SHC 501–503",
+      "title": "أسطول الفحص بالذكاء الاصطناعي RGA (الأكبر عالمياً)",
+      "description": "مسح استباقي لشقوق الأسفلت وتصنيف النجوم الثلاثة IRAP، يخفض كلفة الصيانة السنوية 25%.",
+      "flatCostBillionSAR": 0.85,
+      "nationalScope": true,
+      "effects": {
+        "nationalOpexReductionPct": 25,
+        "roadQualityPoints": 1.8,
+        "fatalityReductionPct": 12
+      }
+    },
+    {
+      "id": "shc-801",
+      "code": "SHC 801",
+      "title": "جاهزية المركبات ذاتية القيادة والممرات الذكية V2X",
+      "description": "يعالج السبب الأول للحوادث الجسيمة (عدم ترك مسافة آمنة 29.2%) ويرفع السعة الفعلية للمسار +15%.",
+      "flatCostBillionSAR": 2.3,
+      "effects": {
+        "effectiveCapacityBoostPct": 15,
+        "fatalityReductionPct": 22,
+        "roadQualityPoints": 1.1
+      }
+    }
+  ]
+}

@@ -1,0 +1,320 @@
+{
+  "baseline2025": {
+    "totalPassengersM": 156.4,
+    "yoyGrowthPct": 266.5,
+    "sarNetworkKm": 5500,
+    "sarPassengersM": 14.0,
+    "sarFreightMillionTons": 30.0,
+    "trucksRemovedMillions": 2.0,
+    "tonsPerTruckRemoved": 15,
+    "co2SavedTons": 364000,
+    "riyadhMetroFareboxCoveragePct": 40,
+    "namingRightsStationsTotal": 15
+  },
+  "railways": [
+    {
+      "id": "rail-riyadh-metro",
+      "name": "قطار الرياض (6 مسارات آلية GoA4)",
+      "status": "active",
+      "type": "metro",
+      "lengthKm": 176,
+      "speedKmh": 80,
+      "stations": 85,
+      "fleetCount": 190,
+      "dailyRidership": 485000,
+      "designDailyCapacity": 3600000,
+      "freightMillionTonsYr": 0,
+      "costBillionSAR": 84.4,
+      "electrified": true,
+      "description": "أطول مترو آلي بلا سائق في العالم (غينيس)؛ 6 مسارات (الأزرق، الأحمر، البرتقالي، الأصفر، الأخضر، البنفسجي) بالتزام 99.76%.",
+      "expansionOptions": [
+        {
+          "id": "exp-rm-94trains",
+          "title": "صفقة الـ 94 قطاراً + امتداد الدرعية ومحطة إكسبو 2030",
+          "costBillionSAR": 9.8,
+          "months": 20,
+          "addedDailyCapacity": 950000,
+          "reducesUrbanId": "urb-ruh",
+          "trafficReliefPct": 14
+        },
+        {
+          "id": "exp-rm-line7",
+          "title": "المسار السابع (القدية – الدرعية – حديقة الملك سلمان)",
+          "costBillionSAR": 56.2,
+          "months": 38,
+          "addedDailyCapacity": 850000,
+          "reducesUrbanId": "urb-ruh",
+          "trafficReliefPct": 18
+        }
+      ],
+      "coordinates": [
+        [46.625, 24.815],
+        [46.642, 24.765],
+        [46.685, 24.695],
+        [46.715, 24.635],
+        [46.785, 24.715]
+      ]
+    },
+    {
+      "id": "rail-hhr",
+      "name": "قطار الحرمين السريع (HHR)",
+      "status": "active",
+      "type": "hsr",
+      "lengthKm": 453,
+      "speedKmh": 300,
+      "stations": 5,
+      "fleetCount": 35,
+      "dailyRidership": 38000,
+      "designDailyCapacity": 160000,
+      "freightMillionTonsYr": 0,
+      "costBillionSAR": 60.0,
+      "electrified": true,
+      "description": "يربط مكة المكرمة وجدة ومطار الملك عبدالعزيز ومدينة الملك عبدالله الاقتصادية والمدينة المنورة في ساعتين بسرعة 300 كم/س.",
+      "expansionOptions": [
+        {
+          "id": "exp-hhr-talgo20",
+          "title": "تفعيل أسطول الـ 55 قطاراً ورفع الرحلات إلى >140 يومياً",
+          "costBillionSAR": 5.38,
+          "months": 16,
+          "addedDailyCapacity": 75000,
+          "reducesUrbanId": "urb-jed",
+          "trafficReliefPct": 11
+        }
+      ],
+      "coordinates": [
+        [39.8262, 21.4225],
+        [39.2185, 21.5065],
+        [39.1565, 21.6796],
+        [39.1402, 22.4241],
+        [39.7051, 24.5534]
+      ]
+    },
+    {
+      "id": "rail-sar-north",
+      "name": "قطار الشمال للشحن والركاب والمعادن (SAR North)",
+      "status": "active",
+      "type": "intercity_freight",
+      "lengthKm": 2750,
+      "speedKmh": 200,
+      "stations": 6,
+      "fleetCount": 24,
+      "dailyRidership": 7500,
+      "designDailyCapacity": 22000,
+      "freightMillionTonsYr": 19.5,
+      "costBillionSAR": 32.0,
+      "electrified": false,
+      "description": "أطول شبكة ETCS-L2 في العالم؛ قطارات فوسفات وبوكسايت بطول 3 كم وحمولة 16,000 طن إلى رأس الخير وممر الشحن للحديثة.",
+      "expansionOptions": [
+        {
+          "id": "exp-sar-phosphate",
+          "title": "خط فوسفات وعد الشمال الثالث + مضاعفة ركاب الشمال 3×",
+          "costBillionSAR": 6.18,
+          "months": 22,
+          "addedDailyCapacity": 16000,
+          "addedFreightMillionTons": 9.0,
+          "reducesUrbanId": "hwy-65",
+          "trafficReliefPct": 15
+        }
+      ],
+      "coordinates": [
+        [49.255, 27.535],
+        [46.716, 24.6877],
+        [45.3442, 25.9042],
+        [43.975, 26.326],
+        [41.6907, 27.5219],
+        [40.2064, 29.9697],
+        [38.6631, 31.6725],
+        [37.3428, 31.3318]
+      ]
+    },
+    {
+      "id": "rail-sar-east",
+      "name": "قطار الشرق (الدمام – الأحساء – الرياض)",
+      "status": "active",
+      "type": "intercity_freight",
+      "lengthKm": 1015,
+      "speedKmh": 180,
+      "stations": 4,
+      "fleetCount": 15,
+      "dailyRidership": 11500,
+      "designDailyCapacity": 32000,
+      "freightMillionTonsYr": 10.5,
+      "costBillionSAR": 18.0,
+      "electrified": false,
+      "description": "مسار مزدوج للركاب (449 كم) ومسار شحن بين ميناء الملك عبدالعزيز بالدمام والميناء الجاف بالرياض ووصلة الجبيل.",
+      "expansionOptions": [
+        {
+          "id": "exp-sar-stadler20",
+          "title": "إدخال 20 قطار Stadler SMILE ومضاعفة الحاويات مزدوجة الطابق",
+          "costBillionSAR": 4.2,
+          "months": 18,
+          "addedDailyCapacity": 24000,
+          "addedFreightMillionTons": 6.5,
+          "reducesUrbanId": "hwy-40",
+          "trafficReliefPct": 10
+        }
+      ],
+      "coordinates": [
+        [49.6583, 27.0046],
+        [50.1033, 26.4207],
+        [49.5882, 25.9369],
+        [49.585, 25.385],
+        [46.716, 24.6877]
+      ]
+    },
+    {
+      "id": "rail-mashaaer",
+      "name": "قطار المشاعر المقدسة (عرفات – مزدلفة – منى)",
+      "status": "active",
+      "type": "seasonal_metro",
+      "lengthKm": 18.1,
+      "speedKmh": 80,
+      "stations": 9,
+      "fleetCount": 17,
+      "dailyRidership": 275000,
+      "designDailyCapacity": 550000,
+      "freightMillionTonsYr": 0,
+      "costBillionSAR": 6.7,
+      "electrified": true,
+      "description": "يعمل بطاقة قصوى خلال موسم الحج (72,000 راكب/ساعة) لنقل >1.9 مليون رحلة وإزالة >50 ألف رحلة حافلة.",
+      "expansionOptions": [],
+      "coordinates": [
+        [39.9841, 21.3549],
+        [39.9145, 21.3891],
+        [39.8732, 21.4215]
+      ]
+    },
+    {
+      "id": "rail-landbridge",
+      "name": "الجسر البري السعودي (Saudi Landbridge)",
+      "status": "planned",
+      "type": "mega_corridor",
+      "lengthKm": 1500,
+      "speedKmh": 250,
+      "stations": 9,
+      "fleetCount": 0,
+      "dailyRidership": 0,
+      "designDailyCapacity": 90000,
+      "freightMillionTonsYr": 52.0,
+      "costBillionSAR": 100.0,
+      "buildMonths": 42,
+      "pppEligible": true,
+      "electrified": true,
+      "reducesHighwayId": "hwy-40",
+      "trafficReliefPct": 34,
+      "description": "يربط ميناء جدة الإسلامي وميناء الملك عبدالله وينبع بالرياض والدمام والجبيل في <10 ساعات بطاقة >50 مليون طن/سنة و7 مراكز لوجستية.",
+      "coordinates": [
+        [38.0618, 24.0895],
+        [39.1402, 22.4241],
+        [39.1925, 21.4858],
+        [41.65, 22.45],
+        [44.1212, 24.4499],
+        [46.716, 24.6877],
+        [50.1033, 26.4207]
+      ]
+    },
+    {
+      "id": "rail-qiddiya",
+      "name": "قطار القدية السريع (Q-Express)",
+      "status": "planned",
+      "type": "hsr",
+      "lengthKm": 58,
+      "speedKmh": 250,
+      "stations": 3,
+      "fleetCount": 0,
+      "dailyRidership": 0,
+      "designDailyCapacity": 140000,
+      "freightMillionTonsYr": 0,
+      "costBillionSAR": 14.5,
+      "buildMonths": 26,
+      "pppEligible": true,
+      "electrified": true,
+      "reducesHighwayId": "urb-ruh",
+      "trafficReliefPct": 11,
+      "description": "يربط مطار الملك سلمان الدولي ومركز الملك عبدالله المالي (كافد) بمدينة القدية في أقل من 30 دقيقة عبر شراكة PPP.",
+      "coordinates": [
+        [46.6988, 24.9576],
+        [46.641, 24.767],
+        [46.315, 24.585]
+      ]
+    },
+    {
+      "id": "rail-makkah-metro",
+      "name": "مترو مكة المكرمة (المرحلة الأولى — الخطان ب وج)",
+      "status": "planned",
+      "type": "metro",
+      "lengthKm": 182,
+      "speedKmh": 80,
+      "stations": 89,
+      "fleetCount": 0,
+      "dailyRidership": 0,
+      "designDailyCapacity": 1200000,
+      "freightMillionTonsYr": 0,
+      "costBillionSAR": 62.0,
+      "buildMonths": 36,
+      "pppEligible": true,
+      "electrified": true,
+      "reducesHighwayId": "urb-mak",
+      "trafficReliefPct": 38,
+      "description": "4 خطوط تربط الحرم المكي بالجمرات ووجهة مسار ومحطة قطار الحرمين لامتصاص ذروة رمضان والحج.",
+      "coordinates": [
+        [39.782, 21.418],
+        [39.8262, 21.4225],
+        [39.8732, 21.4215],
+        [39.895, 21.385]
+      ]
+    },
+    {
+      "id": "rail-jeddah-metro",
+      "name": "مترو جدة — الخط الأزرق (المطار – محطة الحرمين)",
+      "status": "planned",
+      "type": "metro",
+      "lengthKm": 35,
+      "speedKmh": 90,
+      "stations": 18,
+      "fleetCount": 0,
+      "dailyRidership": 0,
+      "designDailyCapacity": 420000,
+      "freightMillionTonsYr": 0,
+      "costBillionSAR": 18.5,
+      "buildMonths": 28,
+      "pppEligible": true,
+      "electrified": true,
+      "reducesHighwayId": "urb-jed",
+      "trafficReliefPct": 24,
+      "description": "أُعيد إحياؤه في يناير 2026 بتصميم أولي من Foster + Partners لفك اختناق طريق الحرمين والمدينة.",
+      "coordinates": [
+        [39.1565, 21.6796],
+        [39.175, 21.565],
+        [39.2185, 21.5065],
+        [39.165, 21.485]
+      ]
+    },
+    {
+      "id": "rail-dammam-metro",
+      "name": "مترو حاضرة الشرقية (الدمام – الخبر – الظهران – القطيف)",
+      "status": "planned",
+      "type": "metro",
+      "lengthKm": 86,
+      "speedKmh": 90,
+      "stations": 32,
+      "fleetCount": 0,
+      "dailyRidership": 0,
+      "designDailyCapacity": 380000,
+      "freightMillionTonsYr": 0,
+      "costBillionSAR": 29.5,
+      "buildMonths": 32,
+      "pppEligible": true,
+      "electrified": true,
+      "reducesHighwayId": "urb-dmm",
+      "trafficReliefPct": 27,
+      "description": "إعادة تفعيل خطي المترو (86 كم + 110 كم BRT) لامتصاص ذروة الـ 91% المسائية بين مدن الحاضرة.",
+      "coordinates": [
+        [49.998, 26.555],
+        [50.1033, 26.4207],
+        [50.145, 26.315],
+        [50.208, 26.275]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+:root {
+  --bg-obsidian: #0B1014;
+  --bg-sea: #071622;
+  --surface-elevated: #111921;
+  --surface-card: #15202B;
+  --emerald-royal: #00875A;
+  --gold-sand: #D4AF37;
+  --cyan-rail: #00C2D1;
+  --crimson-alert: #E53935;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+  background-color: #05080B;
+  color: #F1F5F9;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom sleek scrollbar for bottom sheet */
+.sovereign-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.sovereign-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sovereign-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+}
+
+/* MapLibre attribution compact dark styling */
+.maplibregl-ctrl-attrib {
+  background-color: rgba(11, 16, 20, 0.72) !important;
+  color: rgba(203, 213, 225, 0.65) !important;
+  font-size: 9px !important;
+  backdrop-filter: blur(6px);
+  border-radius: 8px !important;
+  margin-bottom: 70px !important;
+  margin-left: 8px !important;
+}
+
+.maplibregl-ctrl-attrib a {
+  color: rgba(212, 175, 55, 0.8) !important;
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.85;
+  }
+  70% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+
+.animate-pulse-ring {
+  animation: pulse-ring 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
