@@ -1,5 +1,5 @@
-const CACHE_NAME = 'ksa-transit-sovereign-v1';
-const CORE_ASSETS = ['/', '/index.html', '/manifest.webmanifest', '/icon-sovereign.svg'];
+const CACHE_NAME = 'ksa-transit-sovereign-v2';
+const CORE_ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-sovereign.svg'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -9,9 +9,10 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
 });
 
@@ -30,6 +31,6 @@ self.addEventListener('fetch', (event) => {
         }
         return response;
       })
-      .catch(() => caches.match(request).then((cached) => cached || caches.match('/index.html')))
+      .catch(() => caches.match(request).then((cached) => cached || caches.match('./index.html')))
   );
 });

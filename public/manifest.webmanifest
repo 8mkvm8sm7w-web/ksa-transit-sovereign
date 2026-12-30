@@ -2,7 +2,8 @@
   "name": "محور المملكة: إستراتيجية النقل الوطني",
   "short_name": "محور المملكة",
   "description": "قيادة منظومة الطرق والمطارات والقطارات والمشاريع الإقليمية في المملكة العربية السعودية نحو مستهدفات 2030 و2034",
-  "start_url": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#0B1014",
@@ -11,7 +12,7 @@
   "lang": "ar-SA",
   "icons": [
     {
-      "src": "/icon-sovereign.svg",
+      "src": "./icon-sovereign.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
