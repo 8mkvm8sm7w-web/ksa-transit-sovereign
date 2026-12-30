@@ -26,6 +26,7 @@ import type {
   CrossBorderRuntimeState,
   HighwayRuntimeState,
   MapLayerKey,
+  MapThemeMode,
   RailwayRuntimeState,
   SaherPolicyMode,
   SelectedMapEntity,
@@ -188,6 +189,8 @@ export interface GameState {
   newsFeed: string[];
 
   // Mobile 9:16 UI State
+  mapTheme: MapThemeMode;
+  showPlannedCorridors: boolean;
   layers: Record<MapLayerKey, boolean>;
   showAramcoAirports: boolean;
   sheetDetent: BottomSheetDetent;
@@ -197,6 +200,8 @@ export interface GameState {
 
   // Actions
   setSimSpeed: (speed: SimSpeed) => void;
+  toggleMapTheme: () => void;
+  togglePlannedCorridors: () => void;
   toggleLayer: (layer: MapLayerKey) => void;
   toggleAramcoAirports: () => void;
   setSheetDetent: (detent: BottomSheetDetent) => void;
@@ -274,11 +279,13 @@ export const useGameStore = create<GameState>()(
         'الهيئة العامة للطرق تفعل كود الطرق السعودي (SHC) بـ 25 مجلداً على كافة العقود الجديدة.',
       ],
 
+      mapTheme: 'day_sand',
+      showPlannedCorridors: false,
       layers: {
         highways: true,
         railways: true,
         airports: true,
-        neighbors: true,
+        neighbors: false,
         terrain3d: false,
       },
       showAramcoAirports: false,
@@ -288,6 +295,16 @@ export const useGameStore = create<GameState>()(
       cameraTarget: null,
 
       setSimSpeed: (simSpeed) => set({ simSpeed }),
+
+      toggleMapTheme: () =>
+        set((s) => ({
+          mapTheme: s.mapTheme === 'day_sand' ? 'night_slate' : 'day_sand',
+        })),
+
+      togglePlannedCorridors: () =>
+        set((s) => ({
+          showPlannedCorridors: !s.showPlannedCorridors,
+        })),
 
       toggleLayer: (layer) =>
         set((s) => ({
@@ -1167,6 +1184,7 @@ export const useGameStore = create<GameState>()(
         kpis: state.kpis,
         activeCrisis: state.activeCrisis,
         newsFeed: state.newsFeed,
+        mapTheme: state.mapTheme,
       }),
     }
   )

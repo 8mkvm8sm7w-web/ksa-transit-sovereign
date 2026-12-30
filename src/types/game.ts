@@ -2,6 +2,8 @@ export type SimSpeed = 0 | 1 | 2 | 5;
 
 export type MapLayerKey = 'highways' | 'railways' | 'airports' | 'neighbors' | 'terrain3d';
 
+export type MapThemeMode = 'day_sand' | 'night_slate';
+
 export type BottomSheetDetent = 'collapsed' | 'half' | 'full';
 
 export type CommandTab = 'build' | 'tenders' | 'fleet' | 'neighbors' | 'vision2030';

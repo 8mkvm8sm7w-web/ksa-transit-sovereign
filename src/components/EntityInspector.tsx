@@ -90,7 +90,9 @@ export function EntityInspector({ onToast }: EntityInspectorProps) {
         {/* Metrics Grid */}
         <div className="grid grid-cols-3 gap-2 tabular-nums">
           <div className="rounded-xl bg-[#15202B] p-2.5">
-            <div className="text-[10px] text-slate-400">نسبة الإشغال</div>
+            <div className="text-[10px] text-slate-400">
+              {rt.underConstruction ? 'الإشغال المؤقت (45% مفتوح)' : 'نسبة الإشغال'}
+            </div>
             <div
               className={`mt-0.5 text-sm font-bold ${
                 rt.utilizationPct >= 105
@@ -104,15 +106,15 @@ export function EntityInspector({ onToast }: EntityInspectorProps) {
             </div>
           </div>
           <div className="rounded-xl bg-[#15202B] p-2.5">
-            <div className="text-[10px] text-slate-400">الطلب / السعة</div>
-            <div className="mt-0.5 text-xs font-bold text-white">
-              {rt.currentDemandM} / {rt.designCapacityM}M
+            <div className="text-[10px] text-slate-400">الطلب / السعة المتاحة</div>
+            <div dir="ltr" className="mt-0.5 text-right text-xs font-bold text-white">
+              {rt.currentDemandM}M / {rt.effectiveCapacityM}M
             </div>
           </div>
           <div className="rounded-xl bg-[#15202B] p-2.5">
-            <div className="text-[10px] text-slate-400">المدارج والشحن</div>
+            <div className="text-[10px] text-slate-400">المدارج</div>
             <div className="mt-0.5 text-xs font-bold text-white">
-              {def.runways.length}×{def.runways[0]}م
+              {def.runways.length} مدارج ({def.runways[0]}م)
             </div>
           </div>
         </div>
