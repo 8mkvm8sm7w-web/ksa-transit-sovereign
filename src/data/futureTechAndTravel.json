@@ -1,0 +1,129 @@
+{
+  "futureTech": [
+    {
+      "id": "tech-evtol-skies",
+      "unlockYear": 2028,
+      "code": "AERO-VTOL",
+      "title": "شبكة التاكسي الجوي الكهربائي (eVTOL) داخل المدن والمشاعر",
+      "era": "الجيل الأول (2028+)",
+      "costBillionSAR": 6.5,
+      "description": "مهبط طيران عمودي كهربائي في المطارات الـ 29 والحرمين وكافد والقدية؛ يخفف ازدحام الطرق الحضرية 14% ويرفع سعة المطارات 8%.",
+      "effects": {
+        "urbanTrafficReliefPct": 14,
+        "airportCapacityBoostPct": 8,
+        "satisfactionBonus": 4,
+        "monthlyRevenueBillionSAR": 0.25
+      }
+    },
+    {
+      "id": "tech-autonomous-platoon",
+      "unlockYear": 2030,
+      "code": "SHC-900 AI",
+      "title": "قوافل الشاحنات ذاتية القيادة والطرق الشمسية الذكية",
+      "era": "الجيل الثاني (2030+)",
+      "costBillionSAR": 11.0,
+      "description": "رصف كهروضوئي يشحن المركبات لاسلكياً مع تسيير الشاحنات في قوافل آلية متقاربة ترفع سعة جميع الطرق السريعة +28% وتخفض الوفيات 35%.",
+      "effects": {
+        "highwayCapacityBoostPct": 28,
+        "fatalityReductionPct": 35,
+        "satisfactionBonus": 5,
+        "monthlyRevenueBillionSAR": 0.35
+      }
+    },
+    {
+      "id": "tech-maglev-600",
+      "unlockYear": 2034,
+      "code": "MAGLEV-600",
+      "title": "قطارات الرفع المغناطيسي الفائق (600 كم/س)",
+      "era": "الجيل الثالث (2034+)",
+      "costBillionSAR": 24.0,
+      "description": "ترقية المحاور السريعة القارية بتقنية الماغليف عديمة الاحتكاك (الرياض–جدة في 95 دقيقة)؛ تسحب 25% إضافية من زحام السيارات والطيران الداخلي.",
+      "effects": {
+        "highwayTrafficReliefPct": 22,
+        "railRevenueBoostBillion": 0.65,
+        "satisfactionBonus": 6
+      }
+    },
+    {
+      "id": "tech-vacuum-hyperloop",
+      "unlockYear": 2040,
+      "code": "HYPERLOOP-1080",
+      "title": "أنابيب الهايبرلوب المفرغة العابرة للقارات (1,080 كم/س)",
+      "era": "رؤية 2040+",
+      "costBillionSAR": 48.0,
+      "description": "كبسولات مفرغة من الهواء تربط الرياض وجدة ونيوم والدمام وأوروبا بسرعة الصوت تقريباً (الرياض–الدمام في 24 دقيقة)!",
+      "effects": {
+        "highwayTrafficReliefPct": 30,
+        "airportCapacityBoostPct": 18,
+        "railRevenueBoostBillion": 1.25,
+        "satisfactionBonus": 8
+      }
+    },
+    {
+      "id": "tech-weather-shield",
+      "unlockYear": 2045,
+      "code": "CLIMATE-DOME",
+      "title": "منظومة الدرع المناخي وتثبيت الكثبان بالنانو",
+      "era": "رؤية 2050+",
+      "costBillionSAR": 32.0,
+      "description": "تحصين دائم لكافة طرق الربع الخالي وعقبات السروات ضد العواصف الرملية والسيول وإيقاف تآكل الأسفلت الحراري بنسبة 75%.",
+      "effects": {
+        "crisisAutoImmunity": true,
+        "asphaltWearReductionPct": 75,
+        "satisfactionBonus": 6
+      }
+    },
+    {
+      "id": "tech-suborbital-spaceport",
+      "unlockYear": 2060,
+      "code": "ORBIT-KSA",
+      "title": "ميناء المملكة المداري للرحلات الفضائية الفائقة (ساعة لأي قارة)",
+      "era": "رؤية 2060–3500",
+      "costBillionSAR": 95.0,
+      "description": "يضع المملكة كمركز النقل الفضائي الأول على كوكب الأرض لرحلات الركاب والشحن المداري إلى أوروبا وأمريكا وشرق آسيا في 45 دقيقة.",
+      "effects": {
+        "airportCapacityBoostPct": 45,
+        "monthlyRevenueBillionSAR": 2.4,
+        "satisfactionBonus": 10
+      }
+    }
+  ],
+  "citizenTravelPacts": [
+    {
+      "id": "pact-gcc-id-gate",
+      "title": "السفر بالهوية الوطنية الرقمية والبوابات الذكية بلا توقف (الخليج)",
+      "region": "دول مجلس التعاون الـ 6",
+      "costBillionSAR": 1.2,
+      "satisfactionBonus": 5,
+      "monthlyTourismRevenueBillion": 0.18,
+      "description": "عبور المواطنين عبر المطارات والمنافذ البرية وجسر الملك فهد وجسر الملك حمد في 8 ثوانٍ عبر بصمة الوجه دون جواز سفر."
+    },
+    {
+      "id": "pact-arab-redsea-visa",
+      "title": "اتفاقية الإعفاء الفوري للتأشيرات والمسار السريع (مصر والأردن والعراق)",
+      "region": "مصر • الأردن • العراق",
+      "costBillionSAR": 1.8,
+      "satisfactionBonus": 5,
+      "monthlyTourismRevenueBillion": 0.24,
+      "description": "إعفاء كامل لمواطني المملكة من التأشيرات وتخصيص صالات ومسارات سريعة لسيارات المواطنين وقطارات الركاب عبر جسر الملك سلمان والحديثة."
+    },
+    {
+      "id": "pact-schengen-euro-pass",
+      "title": "إعفاء شنغن الأوروبي وبطاقة القطار الموحدة (الرياض – أوروبا)",
+      "region": "الاتحاد الأوروبي (27 دولة) + بريطانيا",
+      "costBillionSAR": 3.5,
+      "satisfactionBonus": 8,
+      "monthlyTourismRevenueBillion": 0.48,
+      "description": "دخول المواطنين السعوديين لدول أوروبا بدون تأشيرة مسبقة مع تذكرة قطار موحدة من محطة الرياض أو نيوم مباشرة إلى أثينا وروما وباريس ولندن."
+    },
+    {
+      "id": "pact-global-sovereign-passport",
+      "title": "الجواز السيادي الذكي رقم #1 عالمياً + دعم تذاكر القطارات القارية",
+      "region": "195 دولة حول العالم",
+      "costBillionSAR": 6.0,
+      "satisfactionBonus": 10,
+      "monthlyTourismRevenueBillion": 0.75,
+      "description": "اتفاقيات ثنائية شاملة تمنح المواطن السعودي دخولاً فورياً لـ 195 دولة مع خصم 40% للمواطنين على كافة خطوط القطارات القارية والمطارات المحورية."
+    }
+  ]
+}

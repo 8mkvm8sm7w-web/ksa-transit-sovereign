@@ -43,7 +43,7 @@ export interface HighwayRuntimeState {
   currentVolumePerDir: number;
   vcRatio: number;
   actualSpeedKmh: number;
-  congestionLevel: 0 | 1 | 2 | 3; // 0: smooth, 1: moderate, 2: queue warning, 3: critical bottleneck
+  congestionLevel: 0 | 1 | 2 | 3;
   spilloverFrom?: string | null;
 }
 
@@ -59,6 +59,7 @@ export interface AirportRuntimeState {
   diversionEnabled: boolean;
   displacedDailyPax: number;
   expansionCompleted: boolean;
+  expansionTier?: number;
 }
 
 export interface RailwayRuntimeState {
@@ -97,14 +98,24 @@ export interface ActiveCrisisEvent {
   mitigated: boolean;
 }
 
+export interface DecadeVisionProgram {
+  decadeYear: number; // 2030, 2040, 2050, ... up to 3500
+  title: string;
+  theme: string;
+  megaEventName: string;
+  targetAviationM: number;
+  targetRailFreightMT: number;
+  grantBillionSAR: number;
+}
+
 export interface Vision2030KPIs {
-  roadQualityRank: number; // Target <= 6
-  fatalitiesPer100k: number; // Target < 5.0
-  lpiRank: number; // Target <= 10
-  aviationCapacityM: number; // Target >= 330
-  airCargoMillionTons: number; // Target >= 4.5
-  localContentPct: number; // Target >= 70
-  co2SavedMillionTons: number; // Target >= 2.5
+  roadQualityRank: number;
+  fatalitiesPer100k: number;
+  lpiRank: number;
+  aviationCapacityM: number;
+  airCargoMillionTons: number;
+  localContentPct: number;
+  co2SavedMillionTons: number;
   overallReadinessPct: number;
 }
 

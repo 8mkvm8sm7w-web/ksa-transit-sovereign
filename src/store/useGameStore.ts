@@ -7,10 +7,12 @@ import railwaysData from '../data/railways.json';
 import rollingStockData from '../data/rollingStock.json';
 import contractorsData from '../data/contractors.json';
 import crossBorderData from '../data/crossBorder.json';
+import futureTechData from '../data/futureTechAndTravel.json';
 import {
   computeMultimodalSplits,
   computeVision2030KPIs,
   formatArabicDate,
+  getActiveDecadeVision,
   getSeasonContext,
   stepAirports,
   stepHighwaysBPR,
@@ -33,6 +35,9 @@ import type {
   SimSpeed,
   Vision2030KPIs,
 } from '../types/game';
+
+const MAX_PARALLEL_PROJECTS = 10;
+const PROJECT_BUILD_SPEED_FACTOR = 0.36; // ~3x faster project completion!
 
 const hybridIdbStorage: StateStorage = {
   getItem: async (name: string): Promise<string | null> => {
@@ -77,7 +82,9 @@ const hybridIdbStorage: StateStorage = {
 function buildInitialHighways(): Record<string, HighwayRuntimeState> {
   const map: Record<string, HighwayRuntimeState> = {};
   highwaysData.highways.forEach((h, idx) => {
-    const cap = h.lanesPerDir * (h.terrainType === 'mountain' ? 1420 : h.terrainType === 'urban' ? 1850 : 1720);
+    const cap =
+      h.lanesPerDir *
+      (h.terrainType === 'mountain' ? 1420 : h.terrainType === 'urban' ? 1850 : 1720);
     const vc = Number((h.hourlyVolumePerDir / cap).toFixed(2));
     const speed = Math.round(h.freeFlowSpeedKmh / (1 + 0.15 * Math.pow(vc, 4)));
     let congestionLevel: 0 | 1 | 2 | 3 = 0;
@@ -117,6 +124,7 @@ function buildInitialAirports(): Record<string, AirportRuntimeState> {
       diversionEnabled: false,
       displacedDailyPax: 0,
       expansionCompleted: false,
+      expansionTier: 0,
     };
   }
   return map;
@@ -153,31 +161,32 @@ function buildInitialCrossBorder(): Record<string, CrossBorderRuntimeState> {
 }
 
 export interface GameState {
-  // Onboarding & Simulation Time
   onboardingCompleted: boolean;
   year: number;
-  monthIndex: number; // 0-11
+  monthIndex: number;
   totalMonthsElapsed: number;
   simSpeed: SimSpeed;
 
-  // Sovereign Macroeconomics
   budgetBillionSAR: number;
   lastMonthlyNetBillionSAR: number;
   satisfactionPct: number;
   avgLocalContentPct: number;
-  namingRightsSoldCount: number; // Out of 15 metro stations
-  retailOccupancyPct: number; // 62% -> 90%
+  namingRightsSoldCount: number;
+  retailOccupancyPct: number;
   ertmsCertifiedCrrc: boolean;
   nationalAiInspection: boolean;
   saherPolicy: SaherPolicyMode;
   jesrSmartPassEnabled: boolean;
 
-  // Tender Configuration Defaults
+  // New: Future Technologies & Citizen Travel Facilitation Pacts
+  unlockedTechIds: string[];
+  activeTravelPactIds: string[];
+  announcedVisionYears: number[];
+
   selectedArchitectId: string;
   selectedEpcId: string;
   selectedFinancingId: string;
 
-  // Runtime Domain Layers
   highways: Record<string, HighwayRuntimeState>;
   airports: Record<string, AirportRuntimeState>;
   railways: Record<string, RailwayRuntimeState>;
@@ -188,7 +197,6 @@ export interface GameState {
   activeCrisis: ActiveCrisisEvent | null;
   newsFeed: string[];
 
-  // Mobile 9:16 UI State
   mapTheme: MapThemeMode;
   showPlannedCorridors: boolean;
   layers: Record<MapLayerKey, boolean>;
@@ -198,7 +206,6 @@ export interface GameState {
   selectedEntity: SelectedMapEntity | null;
   cameraTarget: { lng: number; lat: number; zoom: number; pitch?: number } | null;
 
-  // Actions
   setSimSpeed: (speed: SimSpeed) => void;
   toggleMapTheme: () => void;
   togglePlannedCorridors: () => void;
@@ -206,22 +213,36 @@ export interface GameState {
   toggleAramcoAirports: () => void;
   setSheetDetent: (detent: BottomSheetDetent) => void;
   setActiveTab: (tab: CommandTab) => void;
-  selectEntity: (entity: SelectedMapEntity | null, flyTo?: { lng: number; lat: number; zoom: number; pitch?: number }) => void;
+  selectEntity: (
+    entity: SelectedMapEntity | null,
+    flyTo?: { lng: number; lat: number; zoom: number; pitch?: number }
+  ) => void;
   flyToLocation: (lng: number, lat: number, zoom?: number, pitch?: number) => void;
   setTenderSelection: (field: 'architect' | 'epc' | 'financing', id: string) => void;
   setSaherPolicy: (policy: SaherPolicyMode) => void;
 
-  // Strategic Gameplay Actions
-  completeOnboardingWithStrategy: (strategy: 'med_airport_ppp' | 'riyadh_metro_rings' | 'landbridge_freight') => void;
+  completeOnboardingWithStrategy: (
+    strategy: 'med_airport_ppp' | 'riyadh_metro_rings' | 'landbridge_freight'
+  ) => void;
   applyHighwayShcUpgrade: (highwayId: string, upgradeId: string) => { ok: boolean; message: string };
   repairHighwayAsphalt: (highwayId: string) => { ok: boolean; message: string };
-  startAirportExpansion: (iata: string, mode: AirportUpgradeMode, enableDiversion: boolean) => { ok: boolean; message: string };
+  startAirportExpansion: (
+    iata: string,
+    mode: AirportUpgradeMode,
+    enableDiversion: boolean
+  ) => { ok: boolean; message: string };
   toggleAirportDiversion: (iata: string) => void;
   startRailwayProject: (railwayId: string, expansionId?: string) => { ok: boolean; message: string };
-  purchaseRollingStock: (stockId: string, targetNetworkId: string, quantity: number) => { ok: boolean; message: string };
+  purchaseRollingStock: (
+    stockId: string,
+    targetNetworkId: string,
+    quantity: number
+  ) => { ok: boolean; message: string };
   certifyCrrcErtms: () => { ok: boolean; message: string };
   advanceCrossBorderDiplomacy: (projectId: string) => { ok: boolean; message: string };
   startCrossBorderProject: (projectId: string) => { ok: boolean; message: string };
+  enactCitizenTravelPact: (pactId: string) => { ok: boolean; message: string };
+  researchFutureTech: (techId: string) => { ok: boolean; message: string };
   auctionStationNamingRight: () => { ok: boolean; message: string };
   toggleJesrSmartPass: () => void;
   mitigateActiveCrisis: () => { ok: boolean; message: string };
@@ -254,6 +275,10 @@ export const useGameStore = create<GameState>()(
       saherPolicy: 'balanced_120',
       jesrSmartPassEnabled: false,
 
+      unlockedTechIds: [],
+      activeTravelPactIds: [],
+      announcedVisionYears: [2030],
+
       selectedArchitectId: 'arch-foster',
       selectedEpcId: 'jv-fcc-almabani',
       selectedFinancingId: 'fin-ppp-bto',
@@ -263,7 +288,7 @@ export const useGameStore = create<GameState>()(
       railways: initialRailways,
       crossBorder: initialCrossBorder,
       constructions: [],
-      modalSplits: computeMultimodalSplits(initialHighways, initialRailways, initialCrossBorder),
+      modalSplits: computeMultimodalSplits(initialHighways, initialRailways, initialCrossBorder, []),
       kpis: computeVision2030KPIs(
         initialHighways,
         initialAirports,
@@ -271,12 +296,14 @@ export const useGameStore = create<GameState>()(
         initialCrossBorder,
         'balanced_120',
         false,
-        52.6
+        52.6,
+        2026,
+        []
       ),
       activeCrisis: null,
       newsFeed: [
         'يناير 2026: مطار المدينة المنورة يسجل إشغالاً حرجاً عند 137%، وازدحام الرياض يبلغ 43.7%.',
-        'الهيئة العامة للطرق تفعل كود الطرق السعودي (SHC) بـ 25 مجلداً على كافة العقود الجديدة.',
+        'انطلاق الحملة السيادية الممتدة حتى عام 3500م بقدرة تنفيذ 10 مشاريع عملاقة بالتوازي.',
       ],
 
       mapTheme: 'day_sand',
@@ -285,7 +312,7 @@ export const useGameStore = create<GameState>()(
         highways: true,
         railways: true,
         airports: true,
-        neighbors: false,
+        neighbors: true,
         terrain3d: false,
       },
       showAramcoAirports: false,
@@ -347,7 +374,9 @@ export const useGameStore = create<GameState>()(
             s.crossBorder,
             saherPolicy,
             s.nationalAiInspection,
-            s.avgLocalContentPct
+            s.avgLocalContentPct,
+            s.year,
+            s.unlockedTechIds
           ),
         })),
 
@@ -391,9 +420,16 @@ export const useGameStore = create<GameState>()(
         if (!def || !upg || !runtime) return { ok: false, message: 'لم يتم العثور على المحور.' };
 
         if (upg.nationalScope && state.nationalAiInspection) {
-          return { ok: false, message: 'أسطول الفحص بالذكاء الاصطناعي مفعل مسبقاً على الشبكة الوطنية.' };
+          return {
+            ok: false,
+            message: 'أسطول الفحص بالذكاء الاصطناعي مفعل مسبقاً على الشبكة الوطنية.',
+          };
         }
-        if (!upg.nationalScope && runtime.appliedUpgrades.includes(upgradeId) && upgradeId !== 'shc-301') {
+        if (
+          !upg.nationalScope &&
+          runtime.appliedUpgrades.includes(upgradeId) &&
+          upgradeId !== 'shc-301'
+        ) {
           return { ok: false, message: 'تم تطبيق هذا المعيار الهندسي مسبقاً على هذا المحور.' };
         }
 
@@ -401,7 +437,6 @@ export const useGameStore = create<GameState>()(
         if (upg.costPerKmMillionSAR) {
           const unitRateM =
             upg.costPerKmMillionSAR[def.terrainType as keyof typeof upg.costPerKmMillionSAR] ?? 16.5;
-          // Calibrated tactical slice per lane-upgrade contract package
           const effectiveSliceKm = Math.min(def.lengthKm, def.terrainType === 'urban' ? 42 : 220);
           costBillion = Number(((unitRateM * effectiveSliceKm) / 1000).toFixed(2));
         }
@@ -412,7 +447,10 @@ export const useGameStore = create<GameState>()(
         const upfront = Number((totalCost * (fin?.upfrontShare ?? 1)).toFixed(2));
 
         if (state.budgetBillionSAR < upfront) {
-          return { ok: false, message: `الميزانية غير كافية (المطلوب ${upfront} مليار ريال). جرب تفعيل شراكة PPP.` };
+          return {
+            ok: false,
+            message: `الميزانية غير كافية (المطلوب ${upfront} مليار ريال). جرب تفعيل شراكة PPP.`,
+          };
         }
 
         const nextHighways = { ...state.highways };
@@ -421,7 +459,7 @@ export const useGameStore = create<GameState>()(
             budgetBillionSAR: Number((s.budgetBillionSAR - upfront).toFixed(2)),
             nationalAiInspection: true,
             newsFeed: [
-              `${formatArabicDate(s.year, s.monthIndex)}: إطلاق أسطول الفحص بالذكاء الاصطناعي RGA على كامل الشبكة الوطنية.`,
+              `${formatArabicDate(s.year, s.monthIndex)}: إطلاق أسطول الفحص بالذكاء الاصطناعي RGA وطنياً.`,
               ...s.newsFeed.slice(0, 14),
             ],
           }));
@@ -445,7 +483,9 @@ export const useGameStore = create<GameState>()(
           state.saherPolicy,
           state.nationalAiInspection,
           state.activeCrisis,
-          state.totalMonthsElapsed / 12
+          state.totalMonthsElapsed / 12,
+          state.unlockedTechIds,
+          state.activeTravelPactIds.length
         );
 
         const nextLocalContent = Number(
@@ -464,7 +504,9 @@ export const useGameStore = create<GameState>()(
             s.crossBorder,
             s.saherPolicy,
             s.nationalAiInspection,
-            nextLocalContent
+            nextLocalContent,
+            s.year,
+            s.unlockedTechIds
           ),
           newsFeed: [
             `${formatArabicDate(s.year, s.monthIndex)}: ترقية ${def.name} وفق معيار ${upg.code}.`,
@@ -481,13 +523,14 @@ export const useGameStore = create<GameState>()(
         const def = highwaysData.highways.find((d) => d.id === highwayId);
         if (!h || !def) return { ok: false, message: 'طريق غير موجود.' };
         const cost = def.terrainType === 'mountain' ? 0.65 : 0.45;
-        if (s.budgetBillionSAR < cost) return { ok: false, message: 'رصيد الميزانية غير كافٍ للصيانة.' };
+        if (s.budgetBillionSAR < cost)
+          return { ok: false, message: 'رصيد الميزانية غير كافٍ للصيانة.' };
 
         set({
           budgetBillionSAR: Number((s.budgetBillionSAR - cost).toFixed(2)),
           highways: {
             ...s.highways,
-            [highwayId]: { ...h, pavementHealthPct: 98 },
+            [highwayId]: { ...h, pavementHealthPct: 99 },
           },
         });
         return { ok: true, message: 'تمت إعادة السفلتة بطبقة عالية المقاومة للانزلاق والحرارة.' };
@@ -500,32 +543,53 @@ export const useGameStore = create<GameState>()(
         if (!def || !runtime) return { ok: false, message: 'مطار غير معروف.' };
         if (runtime.underConstruction) return { ok: false, message: 'المطار قيد التوسعة حالياً.' };
 
-        const arch = contractorsData.architectsAndConsultants.find((a) => a.id === s.selectedArchitectId);
+        const arch = contractorsData.architectsAndConsultants.find(
+          (a) => a.id === s.selectedArchitectId
+        );
         const epc = contractorsData.epcConsortia.find((e) => e.id === s.selectedEpcId);
         const fin = contractorsData.financingModels.find((f) => f.id === s.selectedFinancingId);
 
-        const maxParallel = arch?.unlocksParallelSlot ? 5 : 3;
+        const maxParallel = arch?.unlocksParallelSlot
+          ? MAX_PARALLEL_PROJECTS + 2
+          : MAX_PARALLEL_PROJECTS;
         if (s.constructions.length >= maxParallel) {
           return {
             ok: false,
-            message: `وصلت للحد الأقصى للمشاريع العملاقة المتوازية (${maxParallel}). استعن بـ Parsons/Hill لفتح خانات إضافية.`,
+            message: `وصلت للحد الأقصى للمشاريع المتوازية (${maxParallel} مشاريع).`,
           };
         }
 
-        const baseCost = def.expansion?.baseCostBillionSAR ?? 1.8;
-        const baseMonths = def.expansion?.baseMonths ?? 18;
-        const title = def.expansion?.title ?? `توسعة مدرج وصالات ${def.name}`;
+        const tier = runtime.expansionTier ?? (runtime.expansionCompleted ? 1 : 0);
+        const baseCost =
+          tier === 0
+            ? (def.expansion?.baseCostBillionSAR ?? 2.2)
+            : Number((Math.max(3.5, runtime.designCapacityM * 0.45)).toFixed(1));
+        const baseMonths = tier === 0 ? (def.expansion?.baseMonths ?? 14) : 14;
+        const title =
+          tier === 0 && def.expansion
+            ? def.expansion.title
+            : `توسعة المرحلة المستقبلية #${tier + 1} — ${def.name}`;
 
-        // Engine 3 Calibration: Phased keeps 45% open at +60% cost & 2x duration; Full Closure is 1x cost/time
-        const modeCostMult = mode === 'phased' ? 1.6 : 1.0;
-        const modeTimeMult = mode === 'phased' ? 1.85 : 1.0;
+        const modeCostMult = mode === 'phased' ? 1.45 : 1.0;
+        const modeTimeMult = mode === 'phased' ? 1.4 : 1.0;
 
         const totalCapex = Number(
-          (baseCost * modeCostMult * (arch?.costMultiplier ?? 1) * (epc?.costMultiplier ?? 1)).toFixed(2)
+          (
+            baseCost *
+            modeCostMult *
+            (arch?.costMultiplier ?? 1) *
+            (epc?.costMultiplier ?? 1)
+          ).toFixed(2)
         );
         const totalMonths = Math.max(
-          6,
-          Math.round(baseMonths * modeTimeMult * (arch?.timeMultiplier ?? 1) * (epc?.timeMultiplier ?? 1))
+          3,
+          Math.round(
+            baseMonths *
+              PROJECT_BUILD_SPEED_FACTOR *
+              modeTimeMult *
+              (arch?.timeMultiplier ?? 1) *
+              (epc?.timeMultiplier ?? 1)
+          )
         );
 
         const upfront = Number((totalCapex * (fin?.upfrontShare ?? 1)).toFixed(2));
@@ -545,18 +609,28 @@ export const useGameStore = create<GameState>()(
           remainingMonths: totalMonths,
           totalCapexBillionSAR: totalCapex,
           upfrontPaidBillionSAR: upfront,
-          annualPppFeeBillionSAR: Number((totalCapex * (fin?.annualAvailabilityFeeShare ?? 0)).toFixed(2)),
+          annualPppFeeBillionSAR: Number(
+            (totalCapex * (fin?.annualAvailabilityFeeShare ?? 0)).toFixed(2)
+          ),
           revenueKeepShare: fin?.revenueKeepShare ?? 1,
-          localContentPct: Math.min(90, (epc?.localContentPct ?? 55) + (arch?.localContentBonus ?? 0) * 0.35),
+          localContentPct: Math.min(
+            92,
+            (epc?.localContentPct ?? 55) + (arch?.localContentBonus ?? 0) * 0.35
+          ),
           architectId: s.selectedArchitectId,
           epcId: s.selectedEpcId,
           financingId: s.selectedFinancingId,
           airportMode: mode,
           diversionActive: enableDiversion,
+          metadata: { nextTier: tier + 1 },
         };
 
         const shockPenalty =
-          mode === 'full_closure' && !enableDiversion && def.dailyPassengers > 25000 ? 9 : mode === 'full_closure' ? 3 : 0;
+          mode === 'full_closure' && !enableDiversion && def.dailyPassengers > 25000
+            ? 8
+            : mode === 'full_closure'
+              ? 2
+              : 0;
 
         set({
           budgetBillionSAR: Number((s.budgetBillionSAR - upfront).toFixed(2)),
@@ -572,12 +646,12 @@ export const useGameStore = create<GameState>()(
             },
           },
           newsFeed: [
-            `${formatArabicDate(s.year, s.monthIndex)}: ترسية ${title} (${mode === 'phased' ? 'تطوير مرحلي 45% مفتوح' : 'إغلاق كلي سريع'}) عبر ${epc?.name}.`,
+            `${formatArabicDate(s.year, s.monthIndex)}: ترسية ${title} (الإنجاز خلال ${totalMonths} أشهر فقط).`,
             ...s.newsFeed.slice(0, 14),
           ],
         });
 
-        return { ok: true, message: `انطلق تنفيذ ${title} (${totalMonths} شهراً).` };
+        return { ok: true, message: `انطلق تنفيذ ${title} (${totalMonths} أشهر).` };
       },
 
       toggleAirportDiversion: (iata) =>
@@ -598,20 +672,24 @@ export const useGameStore = create<GameState>()(
         const runtime = s.railways[railwayId];
         if (!def || !runtime) return { ok: false, message: 'مشروع السكة غير موجود.' };
 
-        const arch = contractorsData.architectsAndConsultants.find((a) => a.id === s.selectedArchitectId);
+        const arch = contractorsData.architectsAndConsultants.find(
+          (a) => a.id === s.selectedArchitectId
+        );
         const epc = contractorsData.epcConsortia.find((e) => e.id === s.selectedEpcId);
         const fin = contractorsData.financingModels.find((f) => f.id === s.selectedFinancingId);
 
-        const maxParallel = arch?.unlocksParallelSlot ? 5 : 3;
+        const maxParallel = arch?.unlocksParallelSlot
+          ? MAX_PARALLEL_PROJECTS + 2
+          : MAX_PARALLEL_PROJECTS;
         if (s.constructions.length >= maxParallel) {
           return {
             ok: false,
-            message: `الحد الأقصى للمشاريع العملاقة المتوازية هو ${maxParallel}. اختر Parsons/Hill لرفع القدرة الإدارية.`,
+            message: `الحد الأقصى للمشاريع المتوازية هو ${maxParallel} مشاريع.`,
           };
         }
 
         let baseCost = def.costBillionSAR;
-        let baseMonths = def.buildMonths ?? 32;
+        let baseMonths = def.buildMonths ?? 24;
         let title = def.name;
 
         if (expansionId) {
@@ -636,8 +714,13 @@ export const useGameStore = create<GameState>()(
           (baseCost * (arch?.costMultiplier ?? 1) * (epc?.costMultiplier ?? 1)).toFixed(2)
         );
         const totalMonths = Math.max(
-          8,
-          Math.round(baseMonths * (arch?.timeMultiplier ?? 1) * (epc?.timeMultiplier ?? 1))
+          3,
+          Math.round(
+            baseMonths *
+              PROJECT_BUILD_SPEED_FACTOR *
+              (arch?.timeMultiplier ?? 1) *
+              (epc?.timeMultiplier ?? 1)
+          )
         );
         const upfront = Number((totalCapex * (fin?.upfrontShare ?? 1)).toFixed(2));
 
@@ -657,9 +740,14 @@ export const useGameStore = create<GameState>()(
           remainingMonths: totalMonths,
           totalCapexBillionSAR: totalCapex,
           upfrontPaidBillionSAR: upfront,
-          annualPppFeeBillionSAR: Number((totalCapex * (fin?.annualAvailabilityFeeShare ?? 0)).toFixed(2)),
+          annualPppFeeBillionSAR: Number(
+            (totalCapex * (fin?.annualAvailabilityFeeShare ?? 0)).toFixed(2)
+          ),
           revenueKeepShare: fin?.revenueKeepShare ?? 1,
-          localContentPct: Math.min(90, (epc?.localContentPct ?? 58) + (arch?.localContentBonus ?? 0) * 0.35),
+          localContentPct: Math.min(
+            92,
+            (epc?.localContentPct ?? 58) + (arch?.localContentBonus ?? 0) * 0.35
+          ),
           architectId: s.selectedArchitectId,
           epcId: s.selectedEpcId,
           financingId: s.selectedFinancingId,
@@ -677,15 +765,15 @@ export const useGameStore = create<GameState>()(
               },
           retailOccupancyPct:
             s.selectedArchitectId === 'arch-zaha'
-              ? Math.min(92, s.retailOccupancyPct + 8)
+              ? Math.min(95, s.retailOccupancyPct + 8)
               : s.retailOccupancyPct,
           newsFeed: [
-            `${formatArabicDate(s.year, s.monthIndex)}: توقيع عقد تنفيذ ${title} بقيمة ${totalCapex} مليار ريال.`,
+            `${formatArabicDate(s.year, s.monthIndex)}: توقيع عقد تنفيذ ${title} (الإنجاز خلال ${totalMonths} أشهر).`,
             ...s.newsFeed.slice(0, 14),
           ],
         });
 
-        return { ok: true, message: `بدأ تشييد ${title} (${totalMonths} شهراً).` };
+        return { ok: true, message: `بدأ تشييد ${title} (${totalMonths} أشهر).` };
       },
 
       purchaseRollingStock: (stockId, targetNetworkId, quantity) => {
@@ -709,7 +797,7 @@ export const useGameStore = create<GameState>()(
         if (!net) return { ok: false, message: 'يرجى اختيار شبكة قطارات سعودية صالحة.' };
 
         const addedDailyCap = stock.seats > 0 ? stock.seats * quantity * 6 : 0;
-        const addedFreightMT = stock.freightTons > 0 ? Number((quantity * 0.45).toFixed(2)) : 0;
+        const addedFreightMT = stock.freightTons > 0 ? Number((quantity * 0.55).toFixed(2)) : 0;
 
         const nextRailways = {
           ...s.railways,
@@ -719,7 +807,10 @@ export const useGameStore = create<GameState>()(
             designDailyCapacity: net.designDailyCapacity + addedDailyCap,
             dailyRidership:
               net.status === 'active'
-                ? Math.min(net.designDailyCapacity + addedDailyCap, net.dailyRidership + Math.round(addedDailyCap * 0.55))
+                ? Math.min(
+                    net.designDailyCapacity + addedDailyCap,
+                    net.dailyRidership + Math.round(addedDailyCap * 0.6)
+                  )
                 : net.dailyRidership,
             freightMillionTonsYr: Number((net.freightMillionTonsYr + addedFreightMT).toFixed(2)),
             assignedModels: {
@@ -733,9 +824,14 @@ export const useGameStore = create<GameState>()(
           budgetBillionSAR: Number((s.budgetBillionSAR - totalBillion).toFixed(2)),
           railways: nextRailways,
           satisfactionPct: Math.min(99, s.satisfactionPct + 1),
-          modalSplits: computeMultimodalSplits(s.highways, nextRailways, s.crossBorder),
+          modalSplits: computeMultimodalSplits(
+            s.highways,
+            nextRailways,
+            s.crossBorder,
+            s.unlockedTechIds
+          ),
           newsFeed: [
-            `${formatArabicDate(s.year, s.monthIndex)}: توريد ${quantity} وحدات ${stock.manufacturer} (${stock.model}) بقيمة ${totalBillion} مليار ريال.`,
+            `${formatArabicDate(s.year, s.monthIndex)}: توريد ${quantity} وحدات ${stock.manufacturer} (${stock.model}).`,
             ...s.newsFeed.slice(0, 14),
           ],
         });
@@ -750,26 +846,31 @@ export const useGameStore = create<GameState>()(
         set({
           budgetBillionSAR: Number((s.budgetBillionSAR - 0.18).toFixed(2)),
           ertmsCertifiedCrrc: true,
-          newsFeed: [
-            `${formatArabicDate(s.year, s.monthIndex)}: الهيئة العامة للنقل تعتمد توافق قطارات CRRC مع إشارات ERTMS-L2.`,
-            ...s.newsFeed.slice(0, 14),
-          ],
         });
         return { ok: true, message: 'اكتمل اعتماد توافق إشارات ERTMS لقطارات CRRC.' };
       },
 
       advanceCrossBorderDiplomacy: (projectId) => {
         const s = get();
-        const cur = s.crossBorder[projectId];
         const def = crossBorderData.projects.find((p) => p.id === projectId);
-        if (!cur || !def) return { ok: false, message: 'مشروع غير معروف.' };
+        if (!def) return { ok: false, message: 'مشروع غير معروف.' };
+
+        const cur = s.crossBorder[projectId] ?? {
+          id: projectId,
+          status: def.status as CrossBorderRuntimeState['status'],
+          diplomacyProgress: def.diplomacyProgress,
+          envCleared: true,
+        };
+
         if (s.budgetBillionSAR < 0.25) {
-          return { ok: false, message: 'تحتاج 250 مليون ريال لتمويل الدراسات الفنية والبيئية المشتركة.' };
+          return {
+            ok: false,
+            message: 'تحتاج 250 مليون ريال لتمويل المفاوضات والدراسات الدولية المشتركة.',
+          };
         }
 
-        const nextProgress = Math.min(100, cur.diplomacyProgress + 25);
-        const nextEnv = true;
-        const ready = nextProgress >= 85 && nextEnv;
+        const nextProgress = Math.min(100, cur.diplomacyProgress + 30);
+        const ready = nextProgress >= 85;
 
         set({
           budgetBillionSAR: Number((s.budgetBillionSAR - 0.25).toFixed(2)),
@@ -778,12 +879,15 @@ export const useGameStore = create<GameState>()(
             [projectId]: {
               ...cur,
               diplomacyProgress: nextProgress,
-              envCleared: nextEnv,
-              status: ready && cur.status !== 'active' && cur.status !== 'under_construction' ? 'ready' : cur.status,
+              envCleared: true,
+              status:
+                ready && cur.status !== 'active' && cur.status !== 'under_construction'
+                  ? 'ready'
+                  : cur.status,
             },
           },
           newsFeed: [
-            `${formatArabicDate(s.year, s.monthIndex)}: تقدم المفاوضات اللوجستية والبيئية مع ${def.country} إلى ${nextProgress}%.`,
+            `${formatArabicDate(s.year, s.monthIndex)}: توقيع بروتوكول الربط القاري مع ${def.country} (${nextProgress}%).`,
             ...s.newsFeed.slice(0, 14),
           ],
         });
@@ -791,32 +895,49 @@ export const useGameStore = create<GameState>()(
         return {
           ok: true,
           message: ready
-            ? `اكتملت المصادقة الثنائية والبيئية لمشروع ${def.title} — جاهز للتنفيذ!`
-            : `ارتفع التوافق الدبلوماسي والفني إلى ${nextProgress}%.`,
+            ? `اكتملت المصادقة الدولية لمشروع ${def.title} — جاهز للبناء الفوري!`
+            : `ارتفع التوافق الدبلوماسي إلى ${nextProgress}%.`,
         };
       },
 
       startCrossBorderProject: (projectId) => {
         const s = get();
-        const cur = s.crossBorder[projectId];
         const def = crossBorderData.projects.find((p) => p.id === projectId);
-        if (!cur || !def) return { ok: false, message: 'مشروع غير موجود.' };
+        if (!def) return { ok: false, message: 'مشروع غير موجود.' };
+
+        const cur = s.crossBorder[projectId] ?? {
+          id: projectId,
+          status: def.status as CrossBorderRuntimeState['status'],
+          diplomacyProgress: def.diplomacyProgress,
+          envCleared: true,
+        };
+
         if (cur.status !== 'ready') {
-          return { ok: false, message: 'يتطلب المشروع استكمال المصادقة الدبلوماسية والبيئية أولاً.' };
+          return { ok: false, message: 'أكمل جولة المفاوضات الدبلوماسية أولاً.' };
+        }
+        if (s.constructions.length >= MAX_PARALLEL_PROJECTS + 2) {
+          return { ok: false, message: 'وصلت للحد الأقصى للمشاريع المتوازية حالياً.' };
         }
 
         const fin = contractorsData.financingModels.find((f) => f.id === s.selectedFinancingId);
         const epc = contractorsData.epcConsortia.find((e) => e.id === s.selectedEpcId);
         const saudiCapex = Number(
-          (def.totalCostBillionSAR * (def.saudiSharePct / 100) * (epc?.costMultiplier ?? 1)).toFixed(2)
+          (
+            def.totalCostBillionSAR *
+            (def.saudiSharePct / 100) *
+            (epc?.costMultiplier ?? 1)
+          ).toFixed(2)
         );
         const upfront = Number((saudiCapex * (fin?.upfrontShare ?? 1)).toFixed(2));
 
         if (s.budgetBillionSAR < upfront) {
-          return { ok: false, message: `الرصيد غير كافٍ لحصة المملكة الفورية (${upfront} مليار ريال).` };
+          return {
+            ok: false,
+            message: `الرصيد غير كافٍ لحصة المملكة الفورية (${upfront} مليار ريال).`,
+          };
         }
 
-        const months = Math.max(8, Math.round(def.buildMonths * (epc?.timeMultiplier ?? 1)));
+        const months = Math.max(4, Math.round(def.buildMonths * (epc?.timeMultiplier ?? 1)));
         const construction: ActiveConstruction = {
           id: `con-cb-${projectId}-${Date.now()}`,
           targetType: 'cross_border',
@@ -826,7 +947,9 @@ export const useGameStore = create<GameState>()(
           remainingMonths: months,
           totalCapexBillionSAR: saudiCapex,
           upfrontPaidBillionSAR: upfront,
-          annualPppFeeBillionSAR: Number((saudiCapex * (fin?.annualAvailabilityFeeShare ?? 0)).toFixed(2)),
+          annualPppFeeBillionSAR: Number(
+            (saudiCapex * (fin?.annualAvailabilityFeeShare ?? 0)).toFixed(2)
+          ),
           revenueKeepShare: fin?.revenueKeepShare ?? 1,
           localContentPct: epc?.localContentPct ?? 60,
           architectId: s.selectedArchitectId,
@@ -837,35 +960,142 @@ export const useGameStore = create<GameState>()(
         set({
           budgetBillionSAR: Number((s.budgetBillionSAR - upfront).toFixed(2)),
           constructions: [...s.constructions, construction],
+          layers: { ...s.layers, neighbors: true },
           crossBorder: {
             ...s.crossBorder,
             [projectId]: { ...cur, status: 'under_construction' },
           },
           newsFeed: [
-            `${formatArabicDate(s.year, s.monthIndex)}: تدشين الأعمال الإنشائية لمشروع ${def.title} مع ${def.country}.`,
+            `${formatArabicDate(s.year, s.monthIndex)}: انطلاق بناء الممر القاري «${def.title}» مع ${def.country}!`,
             ...s.newsFeed.slice(0, 14),
           ],
         });
 
-        return { ok: true, message: `انطلق تنفيذ ${def.title} (${months} شهراً).` };
+        return { ok: true, message: `انطلق تشييد ${def.title} (${months} أشهر).` };
+      },
+
+      enactCitizenTravelPact: (pactId) => {
+        const s = get();
+        const pact = futureTechData.citizenTravelPacts.find((p) => p.id === pactId);
+        if (!pact) return { ok: false, message: 'اتفاقية غير موجودة.' };
+        if (s.activeTravelPactIds.includes(pactId)) {
+          return { ok: false, message: 'هذه التسهيلات مفعلة للمواطنين بالفعل.' };
+        }
+        if (s.budgetBillionSAR < pact.costBillionSAR) {
+          return {
+            ok: false,
+            message: `تحتاج ${pact.costBillionSAR} مليار ريال لتمويل البوابات الرقمية والاتفاقية الدولية.`,
+          };
+        }
+
+        set({
+          budgetBillionSAR: Number((s.budgetBillionSAR - pact.costBillionSAR).toFixed(2)),
+          activeTravelPactIds: [...s.activeTravelPactIds, pactId],
+          satisfactionPct: Math.min(99, s.satisfactionPct + pact.satisfactionBonus),
+          newsFeed: [
+            `${formatArabicDate(s.year, s.monthIndex)}: تفعيل «${pact.title}» لخدمة المواطنين عبر ${pact.region}!`,
+            ...s.newsFeed.slice(0, 14),
+          ],
+        });
+
+        return {
+          ok: true,
+          message: `تم تفعيل ${pact.title} (+${pact.satisfactionBonus}% رضا المواطنين).`,
+        };
+      },
+
+      researchFutureTech: (techId) => {
+        const s = get();
+        const tech = futureTechData.futureTech.find((t) => t.id === techId);
+        if (!tech) return { ok: false, message: 'تقنية غير معروفة.' };
+        if (s.unlockedTechIds.includes(techId)) {
+          return { ok: false, message: 'تم تطوير وتعميم هذه التقنية مسبقاً.' };
+        }
+        if (s.year < tech.unlockYear) {
+          return {
+            ok: false,
+            message: `تُفتح هذه التقنية ابتداءً من عام ${tech.unlockYear}م (أنت في ${s.year}م).`,
+          };
+        }
+        if (s.budgetBillionSAR < tech.costBillionSAR) {
+          return {
+            ok: false,
+            message: `تحتاج ${tech.costBillionSAR} مليار ريال لتوطين وتعميم هذه التقنية الخارقة.`,
+          };
+        }
+
+        const nextUnlocked = [...s.unlockedTechIds, techId];
+        const season = getSeasonContext(s.year, s.monthIndex);
+        const nextHighways = stepHighwaysBPR(
+          s.highways,
+          s.railways,
+          season,
+          s.saherPolicy,
+          s.nationalAiInspection,
+          s.activeCrisis,
+          s.totalMonthsElapsed / 12,
+          nextUnlocked,
+          s.activeTravelPactIds.length
+        );
+        const nextAirports = stepAirports(
+          s.airports,
+          s.railways,
+          season,
+          s.totalMonthsElapsed / 12,
+          nextUnlocked,
+          s.activeTravelPactIds.length
+        );
+
+        set({
+          budgetBillionSAR: Number((s.budgetBillionSAR - tech.costBillionSAR).toFixed(2)),
+          unlockedTechIds: nextUnlocked,
+          highways: nextHighways,
+          airports: nextAirports,
+          satisfactionPct: Math.min(
+            99,
+            s.satisfactionPct + (tech.effects.satisfactionBonus ?? 5)
+          ),
+          modalSplits: computeMultimodalSplits(
+            nextHighways,
+            s.railways,
+            s.crossBorder,
+            nextUnlocked
+          ),
+          kpis: computeVision2030KPIs(
+            nextHighways,
+            nextAirports,
+            s.railways,
+            s.crossBorder,
+            s.saherPolicy,
+            s.nationalAiInspection,
+            s.avgLocalContentPct,
+            s.year,
+            nextUnlocked
+          ),
+          newsFeed: [
+            `${formatArabicDate(s.year, s.monthIndex)}: المملكة تدشن رسمياً تقنية «${tech.title}»!`,
+            ...s.newsFeed.slice(0, 14),
+          ],
+        });
+
+        return { ok: true, message: `تم تدشين وتعميم ${tech.title} بنجاح!` };
       },
 
       auctionStationNamingRight: () => {
         const s = get();
-        if (s.namingRightsSoldCount >= 15) {
-          return { ok: false, message: 'تم طرح كامل حقوق تسمية المحطات الـ 15 المعتمدة.' };
+        if (s.namingRightsSoldCount >= 35) {
+          return { ok: false, message: 'تم طرح كامل حقوق تسمية المحطات الكبرى.' };
         }
         const nextCount = s.namingRightsSoldCount + 1;
         set({
           namingRightsSoldCount: nextCount,
-          budgetBillionSAR: Number((s.budgetBillionSAR + 0.42).toFixed(2)),
-          retailOccupancyPct: Math.min(94, s.retailOccupancyPct + 2),
-          newsFeed: [
-            `${formatArabicDate(s.year, s.monthIndex)}: بيع حقوق تسمية المحطة رقم ${nextCount}/15 في مترو الرياض بعائد فوري 420 مليون ريال.`,
-            ...s.newsFeed.slice(0, 14),
-          ],
+          budgetBillionSAR: Number((s.budgetBillionSAR + 0.65).toFixed(2)),
+          retailOccupancyPct: Math.min(98, s.retailOccupancyPct + 2),
         });
-        return { ok: true, message: `تم توقيع عقد حقوق التسمية (${nextCount}/15) وإضافة 420 مليون ريال.` };
+        return {
+          ok: true,
+          message: `تم توقيع عقد حقوق التسمية (#${nextCount}) وإضافة 650 مليون ريال.`,
+        };
       },
 
       toggleJesrSmartPass: () =>
@@ -880,24 +1110,21 @@ export const useGameStore = create<GameState>()(
           return { ok: false, message: 'لا توجد أزمة نشطة تتطلب تدخلاً طارئاً.' };
         }
         if (s.budgetBillionSAR < 0.55) {
-          return { ok: false, message: 'تحتاج 550 مليون ريال لنشر فرق الطوارئ والتحويل اللوجستي.' };
+          return { ok: false, message: 'تحتاج 550 مليون ريال لنشر فرق الطوارئ.' };
         }
         set({
           budgetBillionSAR: Number((s.budgetBillionSAR - 0.55).toFixed(2)),
           activeCrisis: { ...s.activeCrisis, mitigated: true },
           satisfactionPct: Math.min(99, s.satisfactionPct + 3),
-          newsFeed: [
-            `${formatArabicDate(s.year, s.monthIndex)}: غرفة العمليات السيادية تحتوي أزمة «${s.activeCrisis.title}» بكفاءة.`,
-            ...s.newsFeed.slice(0, 14),
-          ],
         });
-        return { ok: true, message: 'تم تفعيل خطة الطوارئ واحتواء الأثر التشغيلي للأزمة.' };
+        return { ok: true, message: 'تم تفعيل خطة الطوارئ واحتواء الأزمة.' };
       },
 
       tickMonth: () => {
         const s = get();
         if (!s.onboardingCompleted) return;
-        if (s.year >= 2035) {
+        // Extended all the way to Year 3500 AD!
+        if (s.year >= 3500) {
           set({ simSpeed: 0 });
           return;
         }
@@ -908,12 +1135,39 @@ export const useGameStore = create<GameState>()(
         const yearsElapsed = nextTotalMonths / 12;
         const season = getSeasonContext(nextYear, nextMonthIndex);
 
+        // Merge any newly added cross-border projects safely into saved games
+        const updatedCrossBorder: Record<string, CrossBorderRuntimeState> = { ...s.crossBorder };
+        for (const p of crossBorderData.projects) {
+          if (!updatedCrossBorder[p.id]) {
+            updatedCrossBorder[p.id] = {
+              id: p.id,
+              status: p.status as CrossBorderRuntimeState['status'],
+              diplomacyProgress: p.diplomacyProgress,
+              envCleared: !p.requiresEnvClearance,
+            };
+          }
+        }
+
+        // Check for New 10-Year Vision Launch (2040, 2050, 2060 ... 3500)
+        const activeVision = getActiveDecadeVision(nextYear);
+        const announcedList = s.announcedVisionYears ?? [2030];
+        let visionGrantBonus = 0;
+        const completionMessages: string[] = [];
+
+        if (!announcedList.includes(activeVision.decadeYear)) {
+          visionGrantBonus = activeVision.grantBillionSAR;
+          completionMessages.push(
+            `🌟 انطلاق «${activeVision.title}»! اعتماد ميزانية تحفيزية سيادية +${visionGrantBonus} مليار ريال ومستهدفات العقد الجديد.`
+          );
+        }
+        const nextAnnouncedVisions = announcedList.includes(activeVision.decadeYear)
+          ? announcedList
+          : [...announcedList, activeVision.decadeYear];
+
         // 1. Advance active constructions
         const remainingConstructions: ActiveConstruction[] = [];
         const updatedAirports = { ...s.airports };
         const updatedRailways = { ...s.railways };
-        const updatedCrossBorder = { ...s.crossBorder };
-        const completionMessages: string[] = [];
         let newLocalContentAvg = s.avgLocalContentPct;
         let satisfactionDelta = 0;
 
@@ -922,24 +1176,35 @@ export const useGameStore = create<GameState>()(
           if (left > 0) {
             remainingConstructions.push({ ...c, remainingMonths: left });
           } else {
-            // Project completed!
-            newLocalContentAvg = Number((newLocalContentAvg * 0.85 + c.localContentPct * 0.15).toFixed(1));
+            newLocalContentAvg = Number(
+              (newLocalContentAvg * 0.85 + c.localContentPct * 0.15).toFixed(1)
+            );
             satisfactionDelta += 4;
             completionMessages.push(
-              `${formatArabicDate(nextYear, nextMonthIndex)}: افتتاح مشروع «${c.title}» رسمياً ودخوله الخدمة التشغيلية!`
+              `${formatArabicDate(nextYear, nextMonthIndex)}: افتتاح «${c.title}» رسمياً ودخوله الخدمة!`
             );
 
             if (c.targetType === 'airport') {
               const def = airportsData.airports.find((a) => a.iata === c.targetId);
               const cur = updatedAirports[c.targetId];
               if (cur && def) {
+                const nextTier =
+                  typeof c.metadata?.nextTier === 'number'
+                    ? c.metadata.nextTier
+                    : (cur.expansionTier ?? 0) + 1;
+                const newDesignCap =
+                  nextTier === 1 && def.expansion
+                    ? Math.max(def.expansion.targetCapacityM, Number((cur.designCapacityM * 1.75).toFixed(1)))
+                    : Number((cur.designCapacityM * 1.6 + 8).toFixed(1));
+
                 updatedAirports[c.targetId] = {
                   ...cur,
                   underConstruction: false,
                   expansionCompleted: true,
+                  expansionTier: nextTier,
                   displacedDailyPax: 0,
-                  designCapacityM: def.expansion?.targetCapacityM ?? Number((cur.designCapacityM * 1.65).toFixed(1)),
-                  cargoTons: cur.cargoTons + (def.expansion?.addedCargoTons ?? 40000),
+                  designCapacityM: newDesignCap,
+                  cargoTons: cur.cargoTons + (def.expansion?.addedCargoTons ?? 65000),
                 };
               }
             } else if (c.targetType === 'railway') {
@@ -950,22 +1215,27 @@ export const useGameStore = create<GameState>()(
                 if (expId) {
                   const exp = def.expansionOptions?.find((e) => e.id === expId);
                   const addedFreight =
-                    exp && 'addedFreightMillionTons' in exp && typeof exp.addedFreightMillionTons === 'number'
+                    exp &&
+                    'addedFreightMillionTons' in exp &&
+                    typeof exp.addedFreightMillionTons === 'number'
                       ? exp.addedFreightMillionTons
                       : 0;
                   updatedRailways[c.targetId] = {
                     ...cur,
                     completedExpansions: [...cur.completedExpansions, expId],
                     designDailyCapacity: cur.designDailyCapacity + (exp?.addedDailyCapacity ?? 0),
-                    dailyRidership: cur.dailyRidership + Math.round((exp?.addedDailyCapacity ?? 0) * 0.65),
-                    freightMillionTonsYr: Number((cur.freightMillionTonsYr + addedFreight).toFixed(1)),
+                    dailyRidership:
+                      cur.dailyRidership + Math.round((exp?.addedDailyCapacity ?? 0) * 0.65),
+                    freightMillionTonsYr: Number(
+                      (cur.freightMillionTonsYr + addedFreight).toFixed(1)
+                    ),
                   };
                 } else {
                   updatedRailways[c.targetId] = {
                     ...cur,
                     status: 'active',
-                    fleetCount: Math.max(cur.fleetCount, 16),
-                    dailyRidership: Math.round(def.designDailyCapacity * 0.58),
+                    fleetCount: Math.max(cur.fleetCount, 18),
+                    dailyRidership: Math.round(def.designDailyCapacity * 0.62),
                     freightMillionTonsYr: def.freightMillionTonsYr,
                   };
                 }
@@ -979,19 +1249,26 @@ export const useGameStore = create<GameState>()(
           }
         }
 
-        // 2. Dynamic Seasonal & Geopolitical Crisis Generator
+        // 2. Dynamic Events & Crises (Climate Dome auto-protects weather crises)
+        const unlockedTech = s.unlockedTechIds ?? [];
+        const activePacts = s.activeTravelPactIds ?? [];
+        const hasWeatherDome = unlockedTech.includes('tech-weather-shield');
+
         let nextCrisis = s.activeCrisis;
         if (nextCrisis) {
           if (nextCrisis.monthsRemaining <= 1) nextCrisis = null;
           else nextCrisis = { ...nextCrisis, monthsRemaining: nextCrisis.monthsRemaining - 1 };
-        } else if (nextTotalMonths % 9 === 4) {
+        } else if (nextTotalMonths % 10 === 5) {
           const roll = (nextYear + nextMonthIndex) % 3;
           if (roll === 0) {
-            const sandProtected = s.highways['hwy-10']?.appliedUpgrades.includes('shc-306');
+            const sandProtected =
+              hasWeatherDome || s.highways['hwy-10']?.appliedUpgrades.includes('shc-306');
             nextCrisis = {
               id: `crs-sand-${nextTotalMonths}`,
-              title: 'عاصفة رملية كبرى على محور حرض – البطحاء والربع الخالي',
-              description: 'زحف رمال كثيف يخفض الرؤية والسرعة على طريق 10 ومنافذ الشرق ما لم تفعل مصدات SHC 306.',
+              title: 'عاصفة رملية عابرة على محاور الشرق والربع الخالي',
+              description: hasWeatherDome
+                ? 'منظومة الدرع المناخي بالنانو تصد العاصفة تلقائياً دون أي تأخير مروري!'
+                : 'زحف رمال يختبر مصدات SHC 306 على طريق 10 وطريق 85.',
               severity: 'warning',
               affectedIds: ['hwy-10', 'hwy-85'],
               monthsRemaining: 2,
@@ -999,12 +1276,15 @@ export const useGameStore = create<GameState>()(
             };
           } else if (roll === 1) {
             const floodProtected =
-              s.highways['esc-dhila']?.appliedUpgrades.includes('shc-302') &&
-              s.highways['urb-jed']?.appliedUpgrades.includes('shc-302');
+              hasWeatherDome ||
+              (s.highways['esc-dhila']?.appliedUpgrades.includes('shc-302') &&
+                s.highways['urb-jed']?.appliedUpgrades.includes('shc-302'));
             nextCrisis = {
               id: `crs-flood-${nextTotalMonths}`,
-              title: 'سيول غزيرة وتساقط صخور في عقبات السروات ومداخل تهامة',
-              description: 'أمطار موسمية تختبر عبارات تصريف SHC 302 وكاميرات الرصد الذكية في عقبتي ضلع والهدا.',
+              title: 'أمطار غزيرة وسيول موسمية في عقبات السروات وتهامة',
+              description: hasWeatherDome
+                ? 'قنوات التصريف الذكية والدرع المناخي تحتوي السيول بنسبة 100%.'
+                : 'تختبر عبارات تصريف SHC 302 وكاميرات الرصد في عقبتي ضلع والهدا.',
               severity: 'critical',
               affectedIds: ['esc-dhila', 'esc-shaar', 'esc-hada', 'urb-jed'],
               monthsRemaining: 2,
@@ -1013,8 +1293,9 @@ export const useGameStore = create<GameState>()(
           } else {
             nextCrisis = {
               id: `crs-maritime-${nextTotalMonths}`,
-              title: 'اضطراب ممرات الملاحة البحرية الإقليمية — طفرة ترانزيت بري',
-              description: 'شركات الشحن العالمية تحوّل الحاويات نحو الجسر البري السعودي وطريق عُمان وقطار الخليج (+90% عوائد شحن).',
+              title: 'طفرة شحن قاري وتدفق سياحي قياسي عبر المملكة',
+              description:
+                'تحول التجارة العالمية والمسافرين نحو الجسر البري وممرات أوروبا وجسر مصر (+95% عوائد ترانزيت).',
               severity: 'opportunity',
               affectedIds: ['hwy-40'],
               monthsRemaining: 3,
@@ -1031,13 +1312,26 @@ export const useGameStore = create<GameState>()(
           s.saherPolicy,
           s.nationalAiInspection,
           nextCrisis,
-          yearsElapsed
+          yearsElapsed,
+          unlockedTech,
+          activePacts.length
         );
 
-        const steppedAirports = stepAirports(updatedAirports, updatedRailways, season, yearsElapsed);
+        const steppedAirports = stepAirports(
+          updatedAirports,
+          updatedRailways,
+          season,
+          yearsElapsed,
+          unlockedTech,
+          activePacts.length
+        );
 
-        // 4. Recompute Logit Modal Splits & Vision 2030 KPIs
-        const nextSplits = computeMultimodalSplits(steppedHighways, updatedRailways, updatedCrossBorder);
+        const nextSplits = computeMultimodalSplits(
+          steppedHighways,
+          updatedRailways,
+          updatedCrossBorder,
+          unlockedTech
+        );
         const nextKpis = computeVision2030KPIs(
           steppedHighways,
           steppedAirports,
@@ -1045,24 +1339,48 @@ export const useGameStore = create<GameState>()(
           updatedCrossBorder,
           s.saherPolicy,
           s.nationalAiInspection,
-          newLocalContentAvg
+          newLocalContentAvg,
+          nextYear,
+          unlockedTech
         );
 
-        // 5. Sovereign Monthly Cashflow Engine (Billion SAR)
-        const baseSovereignAllocation = 3.75; // 45B SAR / 12 months
-        const maritimeBoomMult = nextCrisis?.severity === 'opportunity' ? 1.85 : 1.0;
+        // 4. Sovereign Monthly Cashflow (scales with tech, Europe corridors, and citizen pacts)
+        const baseSovereignAllocation = 3.9 + Math.min(8.0, Math.floor(yearsElapsed / 10) * 0.75);
+        const maritimeBoomMult = nextCrisis?.severity === 'opportunity' ? 1.9 : 1.0;
 
         const railFreightMT = Object.values(updatedRailways)
           .filter((r) => r.status === 'active')
           .reduce((acc, r) => acc + r.freightMillionTonsYr, 0);
-        const railRevenue = (railFreightMT * 0.011 * maritimeBoomMult) + (s.retailOccupancyPct / 100) * 0.22 + s.namingRightsSoldCount * 0.012;
+        const railRevenue =
+          railFreightMT * 0.012 * maritimeBoomMult +
+          (s.retailOccupancyPct / 100) * 0.25 +
+          s.namingRightsSoldCount * 0.015;
 
         const activeCbRevenue = crossBorderData.projects
           .filter((p) => updatedCrossBorder[p.id]?.status === 'active')
           .reduce((acc, p) => acc + (p.annualRevenueBillionSAR / 12) * maritimeBoomMult, 0);
 
-        const causewayTolls = s.jesrSmartPassEnabled ? 0.14 : 0.11;
-        const saherRevenue = s.saherPolicy === 'strict_ai_vision' ? 0.16 : s.saherPolicy === 'productivity_140' ? 0.19 : 0.12;
+        const techMonthlyRev = futureTechData.futureTech
+          .filter((t) => unlockedTech.includes(t.id))
+          .reduce(
+            (acc, t) =>
+              acc +
+              (t.effects.monthlyRevenueBillionSAR ?? 0) +
+              (t.effects.railRevenueBoostBillion ?? 0),
+            0
+          );
+
+        const pactsMonthlyRev = futureTechData.citizenTravelPacts
+          .filter((p) => activePacts.includes(p.id))
+          .reduce((acc, p) => acc + p.monthlyTourismRevenueBillion, 0);
+
+        const causewayTolls = s.jesrSmartPassEnabled ? 0.16 : 0.12;
+        const saherRevenue =
+          s.saherPolicy === 'strict_ai_vision'
+            ? 0.16
+            : s.saherPolicy === 'productivity_140'
+              ? 0.2
+              : 0.13;
 
         const maintenanceOpex =
           (s.nationalAiInspection ? 0.78 : 1.02) +
@@ -1076,6 +1394,8 @@ export const useGameStore = create<GameState>()(
             baseSovereignAllocation +
             railRevenue +
             activeCbRevenue +
+            techMonthlyRev +
+            pactsMonthlyRev +
             causewayTolls +
             saherRevenue -
             maintenanceOpex -
@@ -1083,15 +1403,22 @@ export const useGameStore = create<GameState>()(
           ).toFixed(2)
         );
 
-        // 6. Update Public & Visitor Satisfaction
-        const overloadedAirports = Object.values(steppedAirports).filter((a) => a.utilizationPct > 112).length;
-        const totalDisplacedPax = Object.values(steppedAirports).reduce((acc, a) => acc + a.displacedDailyPax, 0);
-        const criticalRoads = Object.values(steppedHighways).filter((h) => h.congestionLevel === 3).length;
+        const overloadedAirports = Object.values(steppedAirports).filter(
+          (a) => a.utilizationPct > 118
+        ).length;
+        const totalDisplacedPax = Object.values(steppedAirports).reduce(
+          (acc, a) => acc + a.displacedDailyPax,
+          0
+        );
+        const criticalRoads = Object.values(steppedHighways).filter(
+          (h) => h.congestionLevel === 3
+        ).length;
 
-        if (overloadedAirports >= 3 || criticalRoads >= 4) satisfactionDelta -= 1.2;
-        else if (overloadedAirports <= 1 && criticalRoads <= 1) satisfactionDelta += 0.9;
-        if (totalDisplacedPax > 50000) satisfactionDelta -= 1.8;
-        if (nextCrisis && nextCrisis.severity === 'critical' && !nextCrisis.mitigated) satisfactionDelta -= 1.5;
+        if (overloadedAirports >= 4 || criticalRoads >= 5) satisfactionDelta -= 1.0;
+        else if (overloadedAirports <= 2 && criticalRoads <= 2) satisfactionDelta += 0.9;
+        if (totalDisplacedPax > 60000) satisfactionDelta -= 1.5;
+        if (nextCrisis && nextCrisis.severity === 'critical' && !nextCrisis.mitigated)
+          satisfactionDelta -= 1.3;
 
         const nextSatisfaction = Math.round(
           Math.max(25, Math.min(99, s.satisfactionPct + satisfactionDelta))
@@ -1101,7 +1428,10 @@ export const useGameStore = create<GameState>()(
           year: nextYear,
           monthIndex: nextMonthIndex,
           totalMonthsElapsed: nextTotalMonths,
-          budgetBillionSAR: Number((s.budgetBillionSAR + netMonthly).toFixed(2)),
+          announcedVisionYears: nextAnnouncedVisions,
+          budgetBillionSAR: Number(
+            (s.budgetBillionSAR + netMonthly + visionGrantBonus).toFixed(2)
+          ),
           lastMonthlyNetBillionSAR: netMonthly,
           satisfactionPct: nextSatisfaction,
           avgLocalContentPct: newLocalContentAvg,
@@ -1113,7 +1443,7 @@ export const useGameStore = create<GameState>()(
           modalSplits: nextSplits,
           kpis: nextKpis,
           activeCrisis: nextCrisis,
-          newsFeed: [...completionMessages, ...s.newsFeed].slice(0, 16),
+          newsFeed: [...completionMessages, ...s.newsFeed].slice(0, 18),
         });
       },
 
@@ -1138,18 +1468,21 @@ export const useGameStore = create<GameState>()(
           nationalAiInspection: false,
           saherPolicy: 'balanced_120',
           jesrSmartPassEnabled: false,
+          unlockedTechIds: [],
+          activeTravelPactIds: [],
+          announcedVisionYears: [2030],
           highways: hw,
           airports: ap,
           railways: rl,
           crossBorder: cb,
           constructions: [],
-          modalSplits: computeMultimodalSplits(hw, rl, cb),
-          kpis: computeVision2030KPIs(hw, ap, rl, cb, 'balanced_120', false, 52.6),
+          modalSplits: computeMultimodalSplits(hw, rl, cb, []),
+          kpis: computeVision2030KPIs(hw, ap, rl, cb, 'balanced_120', false, 52.6, 2026, []),
           activeCrisis: null,
           selectedEntity: null,
           sheetDetent: 'collapsed',
           newsFeed: [
-            'يناير 2026: إعادة ضبط الحملة السيادية — مطار المدينة عند 137% إشغال، وازدحام الرياض 43.7%.',
+            'يناير 2026: إعادة ضبط الحملة السيادية — مفتوحة حتى عام 3500م مع 10 مشاريع متوازية.',
           ],
         });
       },
@@ -1172,6 +1505,9 @@ export const useGameStore = create<GameState>()(
         nationalAiInspection: state.nationalAiInspection,
         saherPolicy: state.saherPolicy,
         jesrSmartPassEnabled: state.jesrSmartPassEnabled,
+        unlockedTechIds: state.unlockedTechIds,
+        activeTravelPactIds: state.activeTravelPactIds,
+        announcedVisionYears: state.announcedVisionYears,
         selectedArchitectId: state.selectedArchitectId,
         selectedEpcId: state.selectedEpcId,
         selectedFinancingId: state.selectedFinancingId,

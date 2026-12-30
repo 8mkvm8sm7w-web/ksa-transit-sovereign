@@ -509,7 +509,7 @@ export function SovereignMap() {
       style: STYLE_URLS[initialTheme],
       center: [44.2, 24.2],
       zoom: 4.65,
-      minZoom: 3.6,
+      minZoom: 2.1,
       maxZoom: 13.5,
       pitch: 12,
       bearing: 0,
