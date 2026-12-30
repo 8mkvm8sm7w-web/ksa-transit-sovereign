@@ -1,0 +1,1 @@
+(function(){"use strict";let e=null;self.onmessage=s=>{const{speed:t}=s.data;if(e&&(clearInterval(e),e=null),t>0){const a=Math.max(1350,Math.round(6500/t));e=setInterval(()=>{self.postMessage({type:"TICK"})},a)}}})();
